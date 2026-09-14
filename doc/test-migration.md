@@ -88,7 +88,7 @@ JS 的非法字符串枚举、缺失必填属性等测试，在 Dart 中有一�
   由上述 Dart 测试及 C++ 冻结控制覆盖；`ported/time_angle_interpolation_test.dart` 的三个儒略日控制已直接迁入。
 - `runtime_api/context_api/context_lifecycle/module_concurrency/native_compatibility/optional_module_lookup/call_result`：
   测试对象是动态库加载、句柄、错误码、上下文、生命周期和原生线程，不适用于无 FFI 的本库。
-- `time_api/time_test/date_time_extension` 中的分裂 JD 纳秒、TAI/UTC 闰秒、TDB、EOP 表并非 lite 功能；
+- `time_api/time_test/date_time_extension` 中的分裂 JD 纳秒、TDB 与每日 EOP 表并非 lite 功能；TAI/UTC 历史及闰秒现由 lite 内置；
   不用单个 `double` JD 伪装原生分裂时间精度。
 - `heliacal_api/occultation_api/astrology_api`、Kaguya 月缘、任意 SPK/OPM2 数据源路由及原生选项不属于本库。
 - 旧 `ziwei_core/bazi_core` 和 JS 独立黄历/紫微/八字包的规则测试属于各自包；此轮不把它们塞进星历底层。

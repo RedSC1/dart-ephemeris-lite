@@ -8,6 +8,59 @@ const secondsPerDay = 86400.0;
 /// Unix 时间原点（1970-01-01 00:00）的儒略日。
 const unixEpochJd = 2440587.5;
 
+const _mjdOffset = 2400000.5;
+const _ttMinusTaiSeconds = 32.184;
+const _utcHistoryStartJd = 2436934.5;
+
+// TAI-UTC history. Before 1972 the final column is the historical UTC
+// frequency adjustment in seconds per UTC day; since 1972 the rows are the
+// leap-second steps. The table is synchronized with IERS Bulletin C 72.
+// Columns: effective MJD, base seconds, reference MJD, drift seconds/day.
+const _taiMinusUtcHistory = <List<double>>[
+  [36934, 1.4178180, 37300, 0.0012960],
+  [37300, 1.4228180, 37300, 0.0012960],
+  [37512, 1.3728180, 37300, 0.0012960],
+  [37665, 1.8458580, 37665, 0.0011232],
+  [38334, 1.9458580, 37665, 0.0011232],
+  [38395, 3.2401300, 38761, 0.0012960],
+  [38486, 3.3401300, 38761, 0.0012960],
+  [38639, 3.4401300, 38761, 0.0012960],
+  [38761, 3.5401300, 38761, 0.0012960],
+  [38820, 3.6401300, 38761, 0.0012960],
+  [38942, 3.7401300, 38761, 0.0012960],
+  [39004, 3.8401300, 38761, 0.0012960],
+  [39126, 4.3131700, 39126, 0.0025920],
+  [39887, 4.2131700, 39126, 0.0025920],
+  [41317, 10, 41317, 0],
+  [41499, 11, 41499, 0],
+  [41683, 12, 41683, 0],
+  [42048, 13, 42048, 0],
+  [42413, 14, 42413, 0],
+  [42778, 15, 42778, 0],
+  [43144, 16, 43144, 0],
+  [43509, 17, 43509, 0],
+  [43874, 18, 43874, 0],
+  [44239, 19, 44239, 0],
+  [44786, 20, 44786, 0],
+  [45151, 21, 45151, 0],
+  [45516, 22, 45516, 0],
+  [46247, 23, 46247, 0],
+  [47161, 24, 47161, 0],
+  [47892, 25, 47892, 0],
+  [48257, 26, 48257, 0],
+  [48804, 27, 48804, 0],
+  [49169, 28, 49169, 0],
+  [49534, 29, 49534, 0],
+  [50083, 30, 50083, 0],
+  [50630, 31, 50630, 0],
+  [51179, 32, 51179, 0],
+  [53736, 33, 53736, 0],
+  [54832, 34, 54832, 0],
+  [56109, 35, 56109, 0],
+  [57204, 36, 57204, 0],
+  [57754, 37, 57754, 0],
+];
+
 /// Civil fields in the hybrid Julian/Gregorian calendar; year 0 is 1 BCE.
 class CalendarDate {
   final int year, month, day, hour, minute;
@@ -148,6 +201,9 @@ double _hermite(double x, double p0, double p1, double m0, double m1) {
 /// 历史拟合、近现代年表与未来模型分段衔接。未来段包含实验性拟合，
 /// 不能视作实际地球自转的精确预报，也不是 UTC 与 TAI 的闰秒差。
 ///
+/// 1962～2025 年的年度控制点由 IERS 20 C04 每日 UT1−UTC 在各年
+/// 1 月 1 日的值换算；年内使用 Catmull–Rom 插值，不等同于逐日 EOP。
+///
 /// 2027 年后的过渡与未来段为实验性拟合，不是 IERS 预测。
 double deltaTSeconds(double year) {
   if (!year.isFinite) return year;
@@ -220,28 +276,92 @@ double ttToUt1(double jdTT, {double? deltaT}) =>
 double ut1ToTt(double jdUT1, {double? deltaT}) =>
     jdUT1 + (deltaT ?? deltaTSecondsFromUt1(jdUT1)) / secondsPerDay;
 
-/// Physical instant. UTC labels are treated as UT1, as in the JS lite runtime.
-/// This is not a leap-second-aware UTC/TAI implementation.
+/// 返回指定 UTC 儒略日的 TAI−UTC（秒）；1960 年以前返回 null。
+double? taiMinusUtcSeconds(double jdUTC) {
+  if (!jdUTC.isFinite) throw ArgumentError.value(jdUTC, 'jdUTC');
+  if (jdUTC < _utcHistoryStartJd) return null;
+  final mjd = jdUTC - _mjdOffset;
+  for (var i = _taiMinusUtcHistory.length - 1; i >= 0; i--) {
+    final row = _taiMinusUtcHistory[i];
+    if (mjd >= row[0]) return row[1] + (mjd - row[2]) * row[3];
+  }
+  return null;
+}
+
+/// 将民用 UTC 儒略日转换为 TT。
+///
+/// 1960 年起使用 `TT = UTC + (TAI−UTC) + 32.184s`。1960～1971 年的
+/// TAI−UTC 包含历史 UTC 频率调整，1972 年起为闰秒阶梯。更早日期保留
+/// `UTC≈UT1` 的长年代约定。
+double utcToTt(double jdUTC) {
+  final taiMinusUtc = taiMinusUtcSeconds(jdUTC);
+  if (taiMinusUtc == null) return ut1ToTt(jdUTC);
+  return jdUTC + (taiMinusUtc + _ttMinusTaiSeconds) / secondsPerDay;
+}
+
+/// 将 TT 反算为民用 UTC；DateTime 本身不能表示闰秒标签 23:59:60。
+double ttToUtc(double jdTT) {
+  if (!jdTT.isFinite) throw ArgumentError.value(jdTT, 'jdTT');
+  final historicalUt1 = ttToUt1(jdTT);
+  if (historicalUt1 < _utcHistoryStartJd) return historicalUt1;
+  var jdUTC =
+      jdTT - (_taiMinusUtcHistory.last[1] + _ttMinusTaiSeconds) / secondsPerDay;
+  for (var i = 0; i < 3; i++) {
+    final taiMinusUtc = taiMinusUtcSeconds(jdUTC);
+    if (taiMinusUtc == null) return historicalUt1;
+    jdUTC = jdTT - (taiMinusUtc + _ttMinusTaiSeconds) / secondsPerDay;
+  }
+  return jdUTC;
+}
+
+/// 将 UTC 转换为估算 UT1。
+///
+/// 使用 `UT1 = UTC + (TAI−UTC) + 32.184s − ΔT`。包内不携带
+/// finals2000A 等每日 EOP 数据，因此不是毫秒级 DUT1 服务。
+double utcToUt1(double jdUTC) {
+  if (!jdUTC.isFinite) throw ArgumentError.value(jdUTC, 'jdUTC');
+  if (jdUTC < _utcHistoryStartJd) return jdUTC;
+  return ttToUt1(utcToTt(jdUTC));
+}
+
+/// 使用相同的 TAI−UTC 历史与 ΔT 模型将估算 UT1 反算为 UTC。
+double ut1ToUtc(double jdUT1) {
+  if (!jdUT1.isFinite) throw ArgumentError.value(jdUT1, 'jdUT1');
+  if (jdUT1 < _utcHistoryStartJd) return jdUT1;
+  return ttToUtc(ut1ToTt(jdUT1));
+}
+
+/// 同时保存 TT、UT1、UTC 与 ΔT 的物理瞬间。
 class JulianTime {
-  /// 同一瞬间的 UT1、TT 儒略日，以及两者差值 ΔT（秒）。
-  final double jdUT1, jdTT, deltaT;
+  /// 同一瞬间的 UT1、TT、UTC 儒略日，以及 TT−UT1（秒）。
+  final double jdUT1, jdTT, jdUTC, deltaT;
 
   /// TT − UT1，单位为秒。
   double get deltaTSeconds => deltaT;
-  const JulianTime._(this.jdUT1, this.jdTT, this.deltaT);
+  const JulianTime._(this.jdUT1, this.jdTT, this.jdUTC, this.deltaT);
 
   /// 从有限的 UT1 儒略日构造瞬间，使用内置 ΔT 推导 TT。
   factory JulianTime.fromUT1(double jd) {
     if (!jd.isFinite) throw ArgumentError.value(jd, 'jdUT1');
     final dt = deltaTSecondsFromUt1(jd);
-    return JulianTime._(jd, ut1ToTt(jd, deltaT: dt), dt);
+    final tt = ut1ToTt(jd, deltaT: dt);
+    return JulianTime._(jd, tt, ttToUtc(tt), dt);
   }
 
   /// 从有限的 TT 儒略日构造瞬间，使用内置 ΔT 推导 UT1。
   factory JulianTime.fromTT(double jd) {
     if (!jd.isFinite) throw ArgumentError.value(jd, 'jdTT');
     final dt = deltaTSecondsFromTt(jd);
-    return JulianTime._(ttToUt1(jd, deltaT: dt), jd, dt);
+    return JulianTime._(ttToUt1(jd, deltaT: dt), jd, ttToUtc(jd), dt);
+  }
+
+  /// 从有限的 UTC 儒略日构造瞬间，按 TAI−UTC 和 ΔT 推导 TT、UT1。
+  factory JulianTime.fromUTC(double jd) {
+    if (!jd.isFinite) throw ArgumentError.value(jd, 'jdUTC');
+    if (jd < _utcHistoryStartJd) return JulianTime.fromUT1(jd);
+    final tt = utcToTt(jd);
+    final dt = deltaTSecondsFromTt(tt);
+    return JulianTime._(ttToUt1(tt, deltaT: dt), tt, jd, dt);
   }
 
   /// 用显式的 UT1、TT 和 ΔT（秒）构造瞬间。
@@ -262,28 +382,26 @@ class JulianTime {
     if ((jdTT - ut1ToTt(jdUT1, deltaT: deltaTSeconds)).abs() > tolerance) {
       throw ArgumentError('Inconsistent TT, UT1 and Delta-T');
     }
-    return JulianTime._(jdUT1, jdTT, deltaTSeconds);
+    return JulianTime._(jdUT1, jdTT, ttToUtc(jdTT), deltaTSeconds);
   }
 
-  /// 从 Unix 毫秒时间戳构造瞬间；UTC 标签按 UT1 近似处理。
+  /// 从 Unix 毫秒时间戳构造瞬间；时间戳按 UTC 解释。
   factory JulianTime.fromUnixMilliseconds(double ms) {
     if (!ms.isFinite) throw ArgumentError.value(ms, 'milliseconds');
-    return JulianTime.fromUT1(unixEpochJd + ms / 86400000);
+    return JulianTime.fromUTC(unixEpochJd + ms / 86400000);
   }
 
   /// 按 DateTime 的时间戳导入瞬间，而非重新解释其年月日。
-  ///
-  /// UTC 标签按 UT1 近似处理，不单独计入闰秒。
-  factory JulianTime.fromDateTime(DateTime date) => JulianTime.fromUT1(
+  factory JulianTime.fromDateTime(DateTime date) => JulianTime.fromUTC(
     unixEpochJd + date.microsecondsSinceEpoch / 86400000000,
   );
 
   /// 返回 Unix 毫秒时间戳；精度受 double 儒略日分辨率限制。
-  double toUnixMilliseconds() => (jdUT1 - unixEpochJd) * 86400000;
+  double toUnixMilliseconds() => (jdUTC - unixEpochJd) * 86400000;
 
   /// Converts with microsecond rounding, limited by the resolution of double JD.
   DateTime toDateTime() => DateTime.fromMicrosecondsSinceEpoch(
-    ((jdUT1 - unixEpochJd) * 86400000000).round(),
+    ((jdUTC - unixEpochJd) * 86400000000).round(),
     isUtc: true,
   );
 
@@ -293,13 +411,14 @@ class JulianTime {
   Map<String, double> toJson() => {
     'jdUT1': jdUT1,
     'jdTT': jdTT,
+    'jdUTC': jdUTC,
     'deltaTSeconds': deltaT,
   };
 }
 
 /// Validated civil time with an explicit fixed offset; no automatic DST.
 class ZonedTime extends CalendarDate {
-  /// 相对 UT1 的固定偏移，单位分钟，东正西负；允许范围 ±840。
+  /// 相对 UTC 的固定偏移，单位分钟，东正西负；允许范围 ±840。
   final int offsetMinutes;
   ZonedTime({
     required super.year,
@@ -338,7 +457,7 @@ class ZonedTime extends CalendarDate {
     required int offsetMinutes,
   }) {
     _validateOffset(offsetMinutes);
-    final d = calendarDateFromJulianDay(time.jdUT1 + offsetMinutes / 1440);
+    final d = calendarDateFromJulianDay(time.jdUTC + offsetMinutes / 1440);
     return ZonedTime(
       year: d.year,
       month: d.month,
@@ -355,7 +474,7 @@ class ZonedTime extends CalendarDate {
       JulianTime.fromDateTime(date).toZonedTime(offsetMinutes);
 
   /// 将已验证的民用日期和固定时区转换为物理瞬间。
-  JulianTime toJulianTime() => JulianTime.fromUT1(
+  JulianTime toJulianTime() => JulianTime.fromUTC(
     julianDay(
           year: year,
           month: month,

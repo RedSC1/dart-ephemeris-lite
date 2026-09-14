@@ -121,6 +121,22 @@ Capitaine 和 Wallace 发布的长期岁差表达式。
 SOFA 版权归 IAU Standards of Fundamental Astronomy Board 所有。
 `js-ephemeris-lite` 不是 IAU SOFA Board 提供或认可的软件。
 
+## UTC 历史与闰秒数据
+
+时间层内置公开发布的 TAI−UTC 历史数据，包括 1972 年以前分段线性的 UTC
+频率调整，以及 1972 年以来的闰秒阶梯值。当前表同步至 IERS 2026 年 7 月发布的
+Bulletin C 72；额外的 1960 年分段参考 IAU SOFA／ERFA 实现及其注明的
+《Explanatory Supplement》历史值。不分发 `finals2000A` 等每日地球定向数据。
+紧凑 ΔT 年表中 1962～2025 年的控制点，取自 IERS 20 C04 每日 UT1−UTC
+序列在各年 1 月 1 日的值，并结合上述 TAI−UTC 历史换算。C04 原始文件仅用于
+离线维护，不随包分发。
+
+- <https://hpiers.obspm.fr/iers/bul/bulc/UTC-TAI.history>
+- <https://hpiers.obspm.fr/iers/bul/bulc/Leap_Second.dat>
+- <https://datacenter.iers.org/bulletins.php>
+- <https://hpiers.obspm.fr/eop-pc/products/combined/C04.html>
+- <https://github.com/liberfa/erfa/blob/master/src/dat.c>
+
 ## JPL DE441 参考拟合
 
 地球、月球以及各行星模型中的部分修正系数由本项目根据 JPL DE441 样本拟合。

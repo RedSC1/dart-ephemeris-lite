@@ -6,7 +6,7 @@ Use this map to locate equivalent functionality, not as copyable signatures. Dar
 
 For example, Dart calls `solveNewMoon(time.jdTT, accuracy: Accuracy.mid)`; see the complete [event example](qi-shuo-solar-time.en.md).
 
-The current table has 202 entries, including arithmetic Hijri and pillar term-boundary helpers. The marked table is maintained by the metadata generator.
+The current table has 209 entries, including arithmetic Hijri and pillar term-boundary helpers. The marked table is maintained by the metadata generator.
 
 <!-- api-map:start -->
 | JS | Dart | Kind |
@@ -31,6 +31,7 @@ The current table has 202 entries, including arithmetic Hijri and pillar term-bo
 | `HONGXIAN_ERA_START_JD` | `hongxianEraStartJd` | Constant/metadata; see typed API parameters |
 | `J2000` | `j2000` | Constant/metadata; see typed API parameters |
 | `JulianTime` | `JulianTime` | Dart function/type |
+| `LEAP_SECOND_INFO` | `leapSecondInfo` | Constant/metadata; see typed API parameters |
 | `LIGHT_TIME_DAYS_PER_AU` | `lightTimeDaysPerAu` | Constant/metadata; see typed API parameters |
 | `LOW_MODEL_INFO` | `lowModelInfo` | Constant/metadata; see typed API parameters |
 | `LUNAR_PHASE_NAMES` | `lunarPhaseNames` | Constant/metadata; see typed API parameters |
@@ -166,7 +167,8 @@ The current table has 202 entries, including arithmetic Hijri and pillar term-bo
 | `moonState` | `moonState` | Dart function/type |
 | `neptuneHeliocentricPosition` | `neptuneHeliocentricPosition` | Dart function/type |
 | `neptuneHeliocentricState` | `neptuneHeliocentricState` | Dart function/type |
-| `normalizeChartTime` | `normalizeChartTime` | Dart function/type; deprecated `normalizeChartVirtualTime` remains an alias |
+| `normalizeChartTime` | `normalizeChartTime` | Dart function/type |
+| `normalizeChartVirtualTime` | `normalizeChartVirtualTime` | Dart function/type; deprecated compatibility alias of `normalizeChartTime` |
 | `normalizeTsc1Alias` | `normalizeTsc1Alias` | Dart function/type |
 | `parseTsc1Catalog` | `parseTsc1Catalog` | Dart function/type |
 | `planetGeocentricPosition` | `planetGeocentricPosition` | Dart function/type |
@@ -203,12 +205,17 @@ The current table has 202 entries, including arithmetic Hijri and pillar term-bo
 | `solveSolarLongitude` | `solveSolarLongitude` | Dart function/type |
 | `sunGeocentricPosition` | `sunGeocentricPosition` | Dart function/type |
 | `sunGeocentricState` | `sunGeocentricState` | Dart function/type |
+| `taiMinusUtcSeconds` | `taiMinusUtcSeconds` | Dart function/type |
 | `trueSolarTime` | `trueSolarTime` | Dart function/type |
 | `tsc1AliasHash` | `tsc1AliasHash` | Dart function/type |
 | `ttToUt1` | `ttToUt1` | Dart function/type |
+| `ttToUtc` | `ttToUtc` | Dart function/type |
 | `uranusHeliocentricPosition` | `uranusHeliocentricPosition` | Dart function/type |
 | `uranusHeliocentricState` | `uranusHeliocentricState` | Dart function/type |
 | `ut1ToTt` | `ut1ToTt` | Dart function/type |
+| `ut1ToUtc` | `ut1ToUtc` | Dart function/type |
+| `utcToTt` | `utcToTt` | Dart function/type |
+| `utcToUt1` | `utcToUt1` | Dart function/type |
 | `venusHeliocentricPosition` | `venusHeliocentricPosition` | Dart function/type |
 | `venusHeliocentricState` | `venusHeliocentricState` | Dart function/type |
 | `vondrak2011PrecessionMatrix` | `vondrak2011PrecessionMatrix` | Dart function/type |

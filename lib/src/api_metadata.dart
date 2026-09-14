@@ -63,6 +63,15 @@ const historicalProfileInfo = {
   "solarTermEvents": 52324,
   "packedBitBytes": 3648,
 };
+const leapSecondInfo = {
+  "utcHistoryStart": "1960-01-01",
+  "leapSecondEraStart": "1972-01-01",
+  "latestOffsetStart": "2017-01-01",
+  "latestTaiMinusUtcSeconds": 37,
+  "bulletin": "IERS Bulletin C 72",
+  "tableExpires": "2027-06-28",
+  "preUtcFallback": "UTC≈UT1",
+};
 const lowModelInfo = {
   "earthLongitudeTerms": [
     {
@@ -235,7 +244,7 @@ const solarVisibilityInfo = {
 };
 const timeInfo = {
   "unixEpochJd": 2440587.5,
-  "utcConvention": "UTC is treated as UT1 in the lite runtime",
+  "utcConvention": "TAI-UTC history from 1960; earlier civil times use UTC≈UT1",
   "civilCalendar": "hybrid Julian/Gregorian, switch at 1582-10-15",
 };
 const wuxing = {"WATER": 0, "WOOD": 1, "METAL": 2, "EARTH": 3, "FIRE": 4};

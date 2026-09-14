@@ -76,8 +76,11 @@ and the [pub.dev API reference](https://pub.dev/documentation/ephemeris_lite/lat
 
 - **Time scales:** positions and general event searches use TT; civil-day and
   horizon calculations use UT1. Construct a `JulianTime` and select the field
-  required by the API. UTC is approximated as UT1; this is not a leap-second
-  model.
+  required by the API. Historical UTC frequency adjustments are included for
+  1960–1971 and IERS leap-second steps from 1972 onward; UT1 is then estimated
+  with Delta T. Dates before 1960 use `UTC≈UT1`. Daily EOP products such as
+  `finals2000A` are not bundled. The compact 1962–2025 Delta-T table stores
+  January 1 knots derived from IERS 20 C04 and interpolates within each year.
 - **Units:** geometric heliocentric planet states use AU and AU/day;
   geocentric lunar states use km and km/day; apparent-position angles use
   degrees.

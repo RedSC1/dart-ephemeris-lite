@@ -33,12 +33,22 @@ for (const [suffix, language] of [['', 'zh'], ['.en', 'en']]) {
     throw new Error(`Missing or duplicate API table markers: ${file}`);
   }
   const zh = language === 'zh';
+  const entryCount = Object.keys(api).length;
   const lines = Object.keys(api).map(key => {
-    const kind = typeof api[key] === 'function'
+    let kind = typeof api[key] === 'function'
       ? (zh ? 'Dart 函数／类型' : 'Dart function/type')
       : (zh ? '常量／元数据（参数类型见 API 文档）' : 'Constant/metadata; see typed API parameters');
+    if (key === 'normalizeChartVirtualTime') {
+      kind += zh
+        ? '；已弃用，为 `normalizeChartTime` 的兼容别名'
+        : '; deprecated compatibility alias of `normalizeChartTime`';
+    }
     return `| \`${key}\` | \`${mapped[key] ?? key}\` | ${kind} |`;
   });
   const table = `| JS | Dart | ${zh ? '形式' : 'Kind'} |\n| --- | --- | --- |\n${lines.join('\n')}`;
-  await writeFile(file, document.slice(0, start) + begin + '\n' + table + '\n' + document.slice(finish));
+  const prefix = document.slice(0, start).replace(
+    zh ? /当前表包含 \d+ 项/ : /The current table has \d+ entries/,
+    zh ? `当前表包含 ${entryCount} 项` : `The current table has ${entryCount} entries`,
+  );
+  await writeFile(file, prefix + begin + '\n' + table + '\n' + document.slice(finish));
 }

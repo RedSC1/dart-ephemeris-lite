@@ -37,7 +37,7 @@ void main() {
 - `solarToHijri(CalendarDate)` 只使用年月日，忽略钟表字段；`hijriToSolar(HijriDate)` 返回零时字段的民用日期，
   它不带时区，也不是一个物理时刻。
 - `instantToHijri` 必须传入 `JulianTime` 与 `offsetMinutes`，整数分钟 ±14 小时。
-  沿用 `UTC ≈ UT1`，按固定偏移下的午夜换日；没有隐含北京时间、日落换日或夏令时。
+  `JulianTime` 按其 UTC 民用时刻显示，按固定偏移下的午夜换日；没有隐含北京时间、日落换日或夏令时。
 - 这是**算术回历**，不根据当地见月、宗教公告或 Umm al-Qura 数据表决定月份。
 - `HijriDate` 校验真实月长，字段不可变；闰年/月长辅助函数接受回历年 −10000..10000，
   但正反日期转换另受上述民用日期范围限制。

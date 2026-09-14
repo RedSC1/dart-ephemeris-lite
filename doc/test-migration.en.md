@@ -70,7 +70,7 @@ The `sxwnl_spa_dart` tests contributed these scenarios:
 
 For `taiyin-dart/packages/ephemeris`, common time, Julian-day, Ganzhi, calendar, solar-clock, position, phenomena, visibility, orbital, eclipse and stellar behavior is covered by the above tests and frozen C++ controls. Three Julian-day controls from `ported/time_angle_interpolation_test.dart` were copied directly.
 
-Native loading, handles, error codes, contexts, lifecycle, concurrency and optional-module routing do not apply to this non-FFI library. Split-JD nanoseconds, full TAI/UTC leap seconds, TDB/EOP tables, heliacal/occultation/astrology modules, Kaguya limb profiles and arbitrary SPK/OPM2 routing are outside lite scope. A single double JD must not be presented as native split-time precision.
+Native loading, handles, error codes, contexts, lifecycle, concurrency and optional-module routing do not apply to this non-FFI library. Split-JD nanoseconds, TDB/daily-EOP tables, heliacal/occultation/astrology modules, Kaguya limb profiles and arbitrary SPK/OPM2 routing are outside lite scope. Historical TAI/UTC and leap-second steps are bundled, but a single double JD must not be presented as native split-time precision.
 
 The independent BaZi, Ziwei and Huangli rule suites belong to their own packages, not the ephemeris core.
 

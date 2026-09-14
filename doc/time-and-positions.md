@@ -42,7 +42,19 @@ void main() {
 
 已有 `ZonedTime` 时可直接调用 `clock.toZonedTime(480)` 或 `clock.toUtc()`，两者保持同一物理瞬间，无需先转成 `JulianTime`。固定偏移不应用夏令时规则。
 
-`JulianTime.fromTT` 与 `fromUT1` 使用内置 ΔT 换算；`fromValues` 可提供外部 TT、UT1 与 ΔT（秒），三个值必须一致。UTC 标签按 UT1 近似，不含完整 UTC/TAI 闰秒或 EOP 模型。
+`JulianTime.fromTT` 与 `fromUT1` 使用内置 ΔT 换算；`fromUTC` 使用历史 TAI−UTC
+数据先求 TT，再由 ΔT 求 UT1；`fromValues` 可提供外部 TT、UT1 与 ΔT（秒），
+三个值必须一致。1960～1971 年采用历史 UTC 频率调整，1972 年起采用 IERS 闰秒
+阶梯，1960 年以前回退到 `UTC≈UT1`。`JulianTime` 同时公开 `jdTT`、`jdUT1`、
+`jdUTC` 和 `deltaTSeconds`。
+
+当前闰秒表同步至 IERS Bulletin C 72（2026-07），有效期至 2027-06-28；更新前
+沿用最后已知的 `TAI−UTC=37s`。包内不携带 `finals2000A` 等每日 EOP，因此由
+ΔT 得到的是估算 UT1，不是毫秒级 DUT1 服务。
+
+ΔT 年表中 1962～2025 年的年度控制点由 IERS 20 C04 每日 UT1−UTC 在各年
+1 月 1 日的值换算。包只保存年度控制点，不携带完整 C04 文件，所以年内结果仍是
+紧凑插值估算。
 
 `DateTime` 按时间戳导入，不重新解释其年月日。民用字段采用混合儒略历／格里高利历，1582-10-15 切换，年 0 表示公元前 1 年。需要验证日期时用 `ZonedTime`；底层 `julianDay` 允许日字段溢出归一化。
 

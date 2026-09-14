@@ -44,7 +44,22 @@ An existing `ZonedTime` can be displayed directly in another fixed offset with
 `clock.toZonedTime(480)` or `clock.toUtc()`. Both preserve the physical instant;
 fixed offsets do not apply daylight-saving rules.
 
-`JulianTime.fromTT` and `fromUT1` use the built-in ΔT model. `fromValues` accepts external TT, UT1 and ΔT in seconds and checks consistency. UTC labels approximate UT1; there is no complete UTC/TAI leap-second or EOP model.
+`JulianTime.fromTT` and `fromUT1` use the built-in Delta-T model. `fromUTC`
+first derives TT from the historical TAI-UTC value and then estimates UT1 with
+Delta T. `fromValues` accepts external TT, UT1 and Delta T in seconds and checks
+consistency. `JulianTime` exposes `jdTT`, `jdUT1`, `jdUTC`, and
+`deltaTSeconds`.
+
+The runtime includes historical UTC frequency adjustments for 1960–1971 and
+IERS leap-second steps from 1972 onward. Earlier dates use `UTC≈UT1`. The table
+is current through IERS Bulletin C 72 (July 2026), expires on 2027-06-28, and
+retains the last known `TAI-UTC=37s` until updated. Daily EOP products such as
+`finals2000A` are not bundled, so the result is not sub-millisecond DUT1.
+
+The 1962–2025 annual Delta-T knots are derived from the January 1 values of
+the IERS 20 C04 daily UT1-UTC series. The package stores only those annual
+knots, not the complete C04 file, so values within each year remain compact
+interpolation estimates.
 
 `DateTime` is imported by timestamp, not by reinterpreting civil fields. Civil dates use the hybrid Julian/Gregorian calendar with the 1582-10-15 cutover and astronomical year numbering (0 = 1 BCE). Use `ZonedTime` to validate dates; low-level `julianDay` permits day-overflow normalization.
 

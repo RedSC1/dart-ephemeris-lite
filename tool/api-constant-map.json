@@ -18,6 +18,7 @@
   "HONGXIAN_ERA_END_JD_EXCLUSIVE": "hongxianEraEndJdExclusive",
   "HONGXIAN_ERA_START_JD": "hongxianEraStartJd",
   "J2000": "j2000",
+  "LEAP_SECOND_INFO": "leapSecondInfo",
   "LIGHT_TIME_DAYS_PER_AU": "lightTimeDaysPerAu",
   "LOW_MODEL_INFO": "lowModelInfo",
   "LUNAR_PHASE_NAMES": "lunarPhaseNames",

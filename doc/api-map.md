@@ -6,7 +6,7 @@
 
 例如气朔在 Dart 中写为 `solveNewMoon(time.jdTT, accuracy: Accuracy.mid)`；完整示例见[气朔与太阳时](qi-shuo-solar-time.md)。
 
-当前表包含 202 项，包括算术回历及干支节气边界辅助接口；以下区域由元数据生成器维护。
+当前表包含 209 项，包括算术回历及干支节气边界辅助接口；以下区域由元数据生成器维护。
 
 <!-- api-map:start -->
 | JS | Dart | 形式 |
@@ -31,6 +31,7 @@
 | `HONGXIAN_ERA_START_JD` | `hongxianEraStartJd` | 常量／元数据（参数类型见 API 文档） |
 | `J2000` | `j2000` | 常量／元数据（参数类型见 API 文档） |
 | `JulianTime` | `JulianTime` | Dart 函数／类型 |
+| `LEAP_SECOND_INFO` | `leapSecondInfo` | 常量／元数据（参数类型见 API 文档） |
 | `LIGHT_TIME_DAYS_PER_AU` | `lightTimeDaysPerAu` | 常量／元数据（参数类型见 API 文档） |
 | `LOW_MODEL_INFO` | `lowModelInfo` | 常量／元数据（参数类型见 API 文档） |
 | `LUNAR_PHASE_NAMES` | `lunarPhaseNames` | 常量／元数据（参数类型见 API 文档） |
@@ -166,7 +167,8 @@
 | `moonState` | `moonState` | Dart 函数／类型 |
 | `neptuneHeliocentricPosition` | `neptuneHeliocentricPosition` | Dart 函数／类型 |
 | `neptuneHeliocentricState` | `neptuneHeliocentricState` | Dart 函数／类型 |
-| `normalizeChartTime` | `normalizeChartTime` | Dart 函数／类型；旧名 `normalizeChartVirtualTime` 保留兼容 |
+| `normalizeChartTime` | `normalizeChartTime` | Dart 函数／类型 |
+| `normalizeChartVirtualTime` | `normalizeChartVirtualTime` | Dart 函数／类型；已弃用，为 `normalizeChartTime` 的兼容别名 |
 | `normalizeTsc1Alias` | `normalizeTsc1Alias` | Dart 函数／类型 |
 | `parseTsc1Catalog` | `parseTsc1Catalog` | Dart 函数／类型 |
 | `planetGeocentricPosition` | `planetGeocentricPosition` | Dart 函数／类型 |
@@ -203,12 +205,17 @@
 | `solveSolarLongitude` | `solveSolarLongitude` | Dart 函数／类型 |
 | `sunGeocentricPosition` | `sunGeocentricPosition` | Dart 函数／类型 |
 | `sunGeocentricState` | `sunGeocentricState` | Dart 函数／类型 |
+| `taiMinusUtcSeconds` | `taiMinusUtcSeconds` | Dart 函数／类型 |
 | `trueSolarTime` | `trueSolarTime` | Dart 函数／类型 |
 | `tsc1AliasHash` | `tsc1AliasHash` | Dart 函数／类型 |
 | `ttToUt1` | `ttToUt1` | Dart 函数／类型 |
+| `ttToUtc` | `ttToUtc` | Dart 函数／类型 |
 | `uranusHeliocentricPosition` | `uranusHeliocentricPosition` | Dart 函数／类型 |
 | `uranusHeliocentricState` | `uranusHeliocentricState` | Dart 函数／类型 |
 | `ut1ToTt` | `ut1ToTt` | Dart 函数／类型 |
+| `ut1ToUtc` | `ut1ToUtc` | Dart 函数／类型 |
+| `utcToTt` | `utcToTt` | Dart 函数／类型 |
+| `utcToUt1` | `utcToUt1` | Dart 函数／类型 |
 | `venusHeliocentricPosition` | `venusHeliocentricPosition` | Dart 函数／类型 |
 | `venusHeliocentricState` | `venusHeliocentricState` | Dart 函数／类型 |
 | `vondrak2011PrecessionMatrix` | `vondrak2011PrecessionMatrix` | Dart 函数／类型 |

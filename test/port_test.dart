@@ -103,13 +103,58 @@ void main() {
   test('DateTime is an instant, fixed offset selects wall clock', () {
     final utc = DateTime.utc(2000, 1, 1, 12);
     final t = JulianTime.fromDateTime(utc);
-    expect(t.jdUT1, j2000);
+    expect(t.jdUTC, j2000);
+    expect(t.jdUT1, isNot(j2000));
     expect(t.toDateTime(), utc);
     expect(t.toZonedTime(480).hour, 20);
     expect(
-      ZonedTime.fromDateTime(utc, offsetMinutes: 480).toJulianTime().jdUT1,
+      ZonedTime.fromDateTime(utc, offsetMinutes: 480).toJulianTime().jdUTC,
       j2000,
     );
+  });
+  test('rubber seconds and leap seconds match the JS time-scale table', () {
+    double fromMjd(double mjd) => mjd + 2400000.5;
+    expect(taiMinusUtcSeconds(fromMjd(36933.999)), isNull);
+    expect(taiMinusUtcSeconds(fromMjd(36934)), closeTo(0.943482, 1e-12));
+    expect(taiMinusUtcSeconds(fromMjd(37300)), closeTo(1.422818, 1e-12));
+    expect(taiMinusUtcSeconds(fromMjd(37512)), closeTo(1.64757, 1e-12));
+    expect(taiMinusUtcSeconds(fromMjd(38942)), closeTo(3.974706, 1e-12));
+    expect(taiMinusUtcSeconds(fromMjd(41317)), 10);
+    expect(taiMinusUtcSeconds(fromMjd(41499) - 1 / secondsPerDay), 10);
+    expect(taiMinusUtcSeconds(fromMjd(41499)), 11);
+    expect(taiMinusUtcSeconds(fromMjd(57754)), 37);
+  });
+  test(
+    'modern annual Delta-T knots reproduce IERS 20 C04 January 1 values',
+    () {
+      const expected = {
+        1962: 33.9972242,
+        1970: 40.1806283,
+        1971: 41.1694978,
+        1972: 42.2294859,
+        1973: 43.3734056,
+        2000: 63.8285276,
+        2025: 69.1376779,
+      };
+      for (final entry in expected.entries) {
+        final jd = julianDay(year: entry.key, month: 1, day: 1);
+        expect(deltaTSecondsFromUt1(jd), closeTo(entry.value, 1e-7));
+      }
+    },
+  );
+  test('UTC, TT and estimated UT1 round trip as one instant', () {
+    final utc1972 = julianDay(year: 1972, month: 1, day: 1);
+    expect(
+      (utcToUt1(utc1972) - utc1972) * secondsPerDay,
+      closeTo(-0.0454859, 3e-5),
+    );
+
+    final utc = julianDay(year: 2025, month: 1, day: 29, hour: 4, minute: 30);
+    final tt = utcToTt(utc), ut1 = utcToUt1(utc);
+    expect((tt - utc) * secondsPerDay, closeTo(69.184, 3e-5));
+    expect((tt - ut1) * secondsPerDay, closeTo(deltaTSecondsFromTt(tt), 3e-5));
+    expect(ttToUtc(tt), closeTo(utc, 1e-12));
+    expect(ut1ToUtc(ut1), closeTo(utc, 1e-12));
   });
   test('ZonedTime converts directly between fixed offsets', () {
     final china = ZonedTime(

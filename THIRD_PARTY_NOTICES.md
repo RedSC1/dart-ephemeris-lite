@@ -144,6 +144,24 @@ SOFA is copyright the International Astronomical Union Standards of
 Fundamental Astronomy Board. `js-ephemeris-lite` is not software provided by
 or endorsed by the IAU SOFA Board.
 
+## UTC history and leap-second data
+
+The time layer includes the published TAI-UTC history: the piecewise linear
+UTC frequency adjustments used before 1972 and the leap-second step values
+used since 1972. The table is synchronized with IERS Bulletin C 72 (July 2026).
+The additional 1960 segment follows the historical value documented by the
+IAU SOFA/ERFA implementation and the *Explanatory Supplement*. No daily
+Earth-orientation (`finals2000A`) file is distributed.
+The compact Delta-T table uses January 1 samples for 1962–2025 derived from
+the IERS 20 C04 daily UT1-UTC series and this TAI-UTC history. The C04 source
+file is used only during maintenance and is not included in the package.
+
+- <https://hpiers.obspm.fr/iers/bul/bulc/UTC-TAI.history>
+- <https://hpiers.obspm.fr/iers/bul/bulc/Leap_Second.dat>
+- <https://datacenter.iers.org/bulletins.php>
+- <https://hpiers.obspm.fr/eop-pc/products/combined/C04.html>
+- <https://github.com/liberfa/erfa/blob/master/src/dat.c>
+
 ## JPL DE441 reference fits
 
 Some correction coefficients in the Earth, Moon, Mercury, Venus, Mars,

@@ -32,7 +32,7 @@ Use `solarToHijri`, `hijriToSolar` and `instantToHijri` for conversion, and `hij
 - Civil dates use the library's hybrid Julian/Gregorian calendar. The epoch 1 AH corresponds to 622-07-16 in that calendar. Civil conversion supports years −6000 through 10000. Missing dates at the 1582 reform and impossible month/day combinations throw rather than normalize.
 - Zero and negative Hijri years are proleptic labels, not historical AH numbering.
 - `solarToHijri(CalendarDate)` ignores clock fields. `hijriToSolar` returns a civil date with zero clock fields, not a zoned physical instant.
-- `instantToHijri` requires a `JulianTime` and an explicit integer offset in minutes within ±14 hours. It uses fixed-offset midnight boundaries and UTC ≈ UT1, without an implicit Beijing offset, sunset boundary or daylight-saving rule.
+- `instantToHijri` requires a `JulianTime` and an explicit integer offset in minutes within ±14 hours. It uses the instant's UTC civil value and a fixed-offset midnight boundary, without an implicit Beijing offset, sunset boundary or daylight-saving rule.
 - This is an arithmetic calendar, not local crescent observation, religious announcements or the Umm al-Qura table.
 - `HijriDate` validates the actual month length and is immutable. Leap-year and month-length helpers accept Hijri years −10000 through 10000; conversion is additionally limited by the civil-date range.
 

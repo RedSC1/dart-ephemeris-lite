@@ -50,10 +50,10 @@ void main() {
     }
   });
   test('explicit timezone and midnight boundary, not sunset', () {
-    final before = JulianTime.fromUT1(
+    final before = JulianTime.fromUTC(
       julianDay(year: 2000, month: 1, day: 1, hour: 15, minute: 59, second: 59),
     );
-    final boundary = JulianTime.fromUT1(
+    final boundary = JulianTime.fromUTC(
       julianDay(year: 2000, month: 1, day: 1, hour: 16),
     );
     expect(
