@@ -8,7 +8,7 @@ Source versions, SHA-256 hashes and original titles are recorded in [`tool/test-
 
 ## Historical baseline: 2026-09-08
 
-- Dart VM: 115 passed and one explicit skip for the PMO eclipse-width discrepancy below; scenarios were added to the previous 68-test suite.
+- Dart VM: scenarios were added to the previous 68-test suite; the previously skipped PMO width control is now enabled.
 - Static analysis passed; ten compiled-JavaScript regression groups were executed successfully.
 - Handwritten runtime line coverage: 3,578 / 3,739, approximately 95.7%, excluding generated coefficients.
 - JS baseline: 160 passed. Scenarios are grouped differently by language, so test counts are not directly comparable.
@@ -74,17 +74,16 @@ Native loading, handles, error codes, contexts, lifecycle, concurrency and optio
 
 The independent BaZi, Ziwei and Huangli rule suites belong to their own packages, not the ephemeris core.
 
-## Unresolved independent reference discrepancy
+## Independent PMO solar path-width control
 
-`upstream_eclipse_test.dart` retains the PMO width control for the 2026-08-12 solar eclipse: 300.3 km with a 5 km tolerance. Both current JS and Dart return 285.2210251089675 km. Contacts (2 s), central coordinates, magnitude and duration pass their original controls.
-
-The implementation describes its width as an instantaneous cross-section perpendicular to the ground track. Whether the reference uses the same definition still needs verification. Do not label the source wrong or claim a proven definition-only difference.
-
-Only this assertion is explicitly skipped, with its original expected value and tolerance unchanged. It is not counted as passed. To reproduce the failure:
-
-```sh
-EPHEMERIS_CHECK_PMO_WIDTH=1 dart test test/upstream_eclipse_test.dart --name 'known discrepancy'
-```
+`upstream_eclipse_test.dart` retains the PMO width control for the
+2026-08-12 solar eclipse: 300.3 km with a 5 km tolerance. Replacing the
+instantaneous footprint (282.267 km after the core synchronization)
+with the swept path gives approximately 299.347 km, compared with
+299.342 km from Taiyin C++ 1.4.0. The independent assertion is enabled
+without changing the expected value or tolerance. Contacts, central
+coordinates, magnitude and duration are unchanged. See
+[native synchronization](native-core-sync.md) for the low-altitude tests.
 
 [Historical reverse-lookup limits](calendar-history.en.md) also remain documented rather than being redefined as a new standard.
 

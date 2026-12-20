@@ -49,6 +49,6 @@ Five-point Newton interpolation shares the three-dimensional apparent Sun/Moon v
 
 `getLocalSolarEclipse(date, observer)` uses longitude, latitude and height with standard atmosphere (1013.25 mbar, 15°C), ignoring custom weather fields. It returns visible local magnitude/type, sunrise/sunset, horizon clipping and contact times. Local contacts below the horizon are set to `null`, unlike the retained geometric contacts in the local lunar-eclipse result.
 
-Visibility uses the refracted upper solar limb. Terrain and lunar limb valleys are not modeled. Geographical contacts, greatest-eclipse location and instantaneous width are numeric results; the library does not render maps.
+Visibility uses the refracted upper solar limb. Terrain and lunar limb valleys are not modeled. `pathWidthKm` measures the swept umbral/antumbral path along the center-line normal at greatest eclipse using spherical geodetic distance, WGS84 observer geometry and the geometric horizon rather than the instantaneous footprint. Geographical contacts, greatest-eclipse location and path width are numeric results; the library does not render maps.
 
 Historical/future ground locations and local times depend on ΔT. Computed results should not be read as observational certification. See also [lunar eclipses](lunar-eclipses.en.md).

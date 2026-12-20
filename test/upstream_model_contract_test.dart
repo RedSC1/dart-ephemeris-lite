@@ -121,7 +121,14 @@ void main() {
     }
   });
   test('Delta T joins retain value and first derivative continuity', () {
-    for (final boundary in [-820.0, -720.0, 2027.0, 2028.0]) {
+    for (final boundary in [
+      -820.0,
+      -720.0,
+      2026.0,
+      2027.0,
+      2027.978082191781,
+      2800.0,
+    ]) {
       final h = boundary < 0 ? 1e-4 : 1e-5;
       expect(
         deltaTSeconds(boundary - 1e-9),

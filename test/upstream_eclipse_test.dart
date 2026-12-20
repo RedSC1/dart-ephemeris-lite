@@ -6,18 +6,35 @@ import 'package:test/test.dart';
 
 JulianTime tt(num days) => JulianTime.fromTT(2451545 + days.toDouble());
 void main() {
-  test(
-    'known discrepancy: PMO 2026 solar path width',
-    () {
+  test('PMO 2026 swept solar path width', () {
+    expect(getSolarEclipseDetails(tt(9719.5))!.pathWidthKm, closeTo(300.3, 5));
+  });
+  test('swept core width matches Taiyin 1.4.0 at low solar altitudes', () {
+    for (final (jd, expected, tolerance) in [
+      (2461265.241038399749, 299.34157379, .03),
+      (2446707.296005783603, 31.24043210, .03),
+      (2446382.091283923015, 722.76535020, .05),
+      (2463687.251804860774, 833.34480806, .05),
+    ]) {
       expect(
-        getSolarEclipseDetails(tt(9719.5))!.pathWidthKm,
-        closeTo(300.3, 5),
+        getSolarEclipseDetails(JulianTime.fromTT(jd))!.pathWidthKm,
+        closeTo(expected, tolerance),
+        reason: '$jd',
       );
-    },
-    skip: Platform.environment['EPHEMERIS_CHECK_PMO_WIDTH'] == '1'
-        ? false
-        : 'Unresolved upstream JS/Dart discrepancy: 285.221 km vs PMO 300.3 km. See doc/test-migration.md; original 5 km tolerance retained.',
-  );
+    }
+    // Independent dense-envelope reference where the native route reports
+    // NaN; native topocentric geometry was checked on both sides.
+    for (final (jd, expected) in [
+      (2519322.443244146, 934.82334978),
+      (2452790.673176718, 1223.40988260),
+    ]) {
+      expect(
+        getSolarEclipseDetails(JulianTime.fromTT(jd))!.pathWidthKm,
+        closeTo(expected, .02),
+        reason: '$jd',
+      );
+    }
+  });
   test('old Dart independent 2025 PMO lunar eclipse TD table', () {
     final e = getLunarEclipseDetails(tt(9380.5))!;
     final pmo = [

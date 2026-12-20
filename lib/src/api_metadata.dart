@@ -30,10 +30,10 @@ const deltaTInfo = {
   "earlyJoinStartYear": -820,
   "earlyJoin": "cubic Hermite, value and first derivative continuous",
   "annualStartYear": 1953,
-  "annualEndYear": 2027,
-  "futureFormulaStartYear": 2028,
+  "annualEndYear": 2026,
+  "futureFormulaStartYear": 2800,
   "futureModel":
-      "SMH long-term baseline + 15-year cosine + 18.613-year nodal correction",
+      "Skyfield-style cubic bridge to SMH 2016 long-term parabola",
   "annualInterpolation": "Catmull-Rom cubic Hermite",
 };
 const ephemerisFrameInfo = {

@@ -163,18 +163,33 @@ double _longTerm(double y) {
 
 double _longTermRate(double y) => 64 * (y - 1820) / 10000;
 double _future(double y) {
-  final t = (y - 1825) / 100;
-  return -293.95181375822420 +
-      32.50725 * t * t +
-      348.7880578 * math.cos(0.41887902047863906 * t) +
-      0.58635 * math.sin(0.33756972584642919 * (y - 2013.91314));
+  final u = (y - 1825) / 100;
+  return -320 + 32.5 * u * u;
 }
 
-double _futureRate(double y) {
-  final t = (y - 1825) / 100;
-  return 0.650145 * t -
-      1.4610000000591095 * math.sin(0.41887902047863906 * t) +
-      0.19793400875005376 * math.cos(0.33756972584642919 * (y - 2013.91314));
+// IERS Bulletin A, 2026-12-17, and Skyfield-style long-term cubic bridge.
+double _futureJoin(double y) {
+  const end = 2027.978082191781, longEnd = 2800.0;
+  const p0 = 69.11, p1 = 69.3090088, p2 = 69.502062;
+  const m0 = (69.10 - 69.1376779) / 2;
+  const m1 = (p2 - p0) / (end - 2026);
+  const m2 = 0.20390351342465754;
+  if (y >= longEnd) return _future(y);
+  if (y >= end) {
+    const span = longEnd - end;
+    return _hermite(
+      (y - end) / span,
+      p2,
+      _future(longEnd),
+      m2 * span,
+      65 * (longEnd - 1825) / 10000 * span,
+    );
+  }
+  if (y >= 2027) {
+    const span = end - 2027;
+    return _hermite((y - 2027) / span, p1, p2, m1 * span, m2 * span);
+  }
+  return _hermite(y - 2026, p0, p1, m0, m1);
 }
 
 double _s15(double y, {bool derivative = false}) {
@@ -222,18 +237,19 @@ double _historicalDeltaT(double y) {
 
 /// 估算十进制年份 [year] 的 ΔT = TT − UT1，单位为秒。
 ///
-/// 历史拟合、近现代年表与未来模型分段衔接。未来段包含实验性拟合，
+/// 历史拟合、近现代年表与未来模型分段衔接。未来段为平滑外推，
 /// 不能视作实际地球自转的精确预报，也不是 UTC 与 TAI 的闰秒差。
 ///
 /// 1962～2025 年的年度控制点由 IERS 20 C04 每日 UT1−UTC 在各年
 /// 1 月 1 日的值换算；年内使用 Catmull–Rom 插值，不等同于逐日 EOP。
 ///
-/// 2027 年后的过渡与未来段为实验性拟合，不是 IERS 预测。
+/// 2026 年起对接 IERS 短期预测节点，再按 Skyfield 的方式过渡到
+/// SMH 2016 长期抛物线，不视为长期精确预报。
 double deltaTSeconds(double year) {
   if (!year.isFinite) return year;
   if (year >= -720 && year < 1953) return _historicalDeltaT(year);
   const start = 1953;
-  final end = start + annualDeltaT.length - 1;
+  const end = 2026;
   if (year >= start && year < end) {
     final i = year.floor() - start;
     final i0 = math.max(i - 1, 0),
@@ -262,16 +278,7 @@ double deltaTSeconds(double year) {
       (_s15(-720, derivative: true) + _tidalCorrectionRate(-720, -25.82)) * 100,
     );
   }
-  if (year < end + 1) {
-    return _hermite(
-      year - end,
-      annualDeltaT.last,
-      _future((end + 1).toDouble()),
-      annualDeltaT.last - annualDeltaT[annualDeltaT.length - 2],
-      _futureRate((end + 1).toDouble()),
-    );
-  }
-  return _future(year);
+  return _futureJoin(year);
 }
 
 /// 根据 UT1 儒略日估算 ΔT，返回秒。

@@ -487,6 +487,195 @@ List<double> _observer(double t, Observer o) {
   ];
 }
 
+// Safeguarded parabolic maximization, including the non-smooth horizon cap.
+double _maximizeCore(double Function(double) fn, double lo, double hi) {
+  final ratio = (3 - math.sqrt(5)) / 2;
+  const tol = 1e-8;
+  var x = lo + ratio * (hi - lo), w = x, v = x;
+  var fx = fn(x), fw = fx, fv = fx, d = 0.0, e = 0.0;
+  for (var i = 0; i < 64; i++) {
+    final mid = (lo + hi) / 2;
+    if ((x - mid).abs() <= 2 * tol - (hi - lo) / 2) break;
+    var step = 0.0, parabolic = false;
+    if (e.abs() > tol) {
+      final r = (x - w) * (fx - fv);
+      var q = (x - v) * (fx - fw), numerator = (x - v) * q - (x - w) * r;
+      q = 2 * (q - r);
+      if (q > 0) numerator = -numerator;
+      q = q.abs();
+      final old = e;
+      e = d;
+      if (q > 0 &&
+          numerator.abs() < (old * q / 2).abs() &&
+          numerator > q * (lo - x) &&
+          numerator < q * (hi - x)) {
+        step = numerator / q;
+        parabolic = true;
+        if (x + step - lo < 2 * tol || hi - x - step < 2 * tol) {
+          step = mid >= x ? tol : -tol;
+        }
+      }
+    }
+    if (!parabolic) {
+      e = x < mid ? hi - x : lo - x;
+      step = ratio * e;
+    }
+    d = step.abs() >= tol
+        ? step
+        : step >= 0
+        ? tol
+        : -tol;
+    final u = x + d, fu = fn(u);
+    if (fu >= fx) {
+      if (u >= x) {
+        lo = x;
+      } else {
+        hi = x;
+      }
+      v = w;
+      fv = fw;
+      w = x;
+      fw = fx;
+      x = u;
+      fx = fu;
+    } else {
+      if (u < x) {
+        lo = u;
+      } else {
+        hi = u;
+      }
+      if (fu >= fw || w == x) {
+        v = w;
+        fv = fw;
+        w = u;
+        fw = fu;
+      } else if (fu >= fv || v == x || v == w) {
+        v = u;
+        fv = fu;
+      }
+    }
+  }
+  return fx;
+}
+
+List<double> _geodeticNormal(List<double> v) =>
+    unit([v[0], v[1], v[2] / (_b * _b)]);
+List<double> _rotateZ(List<double> v, double c, double s) => [
+  c * v[0] - s * v[1],
+  s * v[0] + c * v[1],
+  v[2],
+];
+List<double> _sphericalLog(List<double> n, List<double> q) {
+  final d = dot(n, q), tangent = sub(q, scale(n, d)), r = norm(tangent);
+  return r == 0 ? tangent : scale(tangent, math.atan2(r, d) / r);
+}
+
+// Intersect the swept, visible core with the geodetic center-line normal.
+// Use the same spherical geodetic distance convention as Taiyin's route
+// table and the existing WGS84 observer and apparent Sun/Moon geometry.
+double _sweptPathWidth(_Solar event, List<double> v) {
+  final t = event.maximum, n = _geodeticNormal(v), gst = _sidereal(t);
+  final partialBegin = event.contacts[SolarEclipseContact.partialBegin],
+      partialEnd = event.contacts[SolarEclipseContact.partialEnd],
+      centralBegin = event.contacts[SolarEclipseContact.centralBegin],
+      centralEnd = event.contacts[SolarEclipseContact.centralEnd];
+  if (partialBegin == null || partialEnd == null) return 0;
+  List<double>? centerNormal(double time) {
+    final e = event.at(time), p = _axis(e).point;
+    if (p == null) return null;
+    final d = gst - _sidereal(time);
+    return _geodeticNormal(_rotateZ(_shadow(e, p), math.cos(d), math.sin(d)));
+  }
+
+  const h = 10 / 86400;
+  final before = centerNormal(
+        t - math.min(h, (t - (centralBegin ?? t - 2 * h)) / 2),
+      ),
+      after = centerNormal(
+        t + math.min(h, ((centralEnd ?? t + 2 * h) - t) / 2),
+      );
+  if (before == null && after == null) return 0;
+  final track = sub(
+    after != null ? _sphericalLog(n, after) : [0, 0, 0],
+    before != null ? _sphericalLog(n, before) : [0, 0, 0],
+  );
+  if (norm(track) < 1e-12) return 0;
+  final across = unit(cross(n, track));
+
+  // The state cache is local to this width calculation. All times use the
+  // existing eclipse provider and actual sidereal time without another fit.
+  final cache = <double, List<List<double>>>{};
+  List<List<double>> at(double time) => cache.putIfAbsent(time, () {
+    final d = gst - _sidereal(time), c = math.cos(d), s = math.sin(d);
+    return event.provider.evaluate(time).map((p) => _rotateZ(p, c, s)).toList();
+  });
+  final nodes = <double>{
+    for (var i = 0; i <= 16; i++)
+      partialBegin + (partialEnd - partialBegin) * i / 16,
+    t,
+  }.toList()..sort();
+  double clearance(double angle) {
+    final q = add(scale(n, math.cos(angle)), scale(across, math.sin(angle)));
+    final r = _re / math.sqrt(1 - (1 - _b * _b) * q[2] * q[2]);
+    final point = [r * q[0], r * q[1], r * _b * _b * q[2]];
+    double score(double time) {
+      final pair = at(time),
+          moon = sub(pair[0], point),
+          sun = sub(pair[1], point);
+      final md = norm(moon), sd = norm(sun);
+      final radius = math.asin(_rm / md) - math.asin(_rs / sd);
+      final separation = math.atan2(norm(cross(moon, sun)), dot(moon, sun));
+      final core = (radius - separation) * (radius + separation);
+      return math.min(core, dot(sun, q) / sd * .001);
+    }
+
+    final values = nodes.map(score).toList();
+    var best = values.reduce(math.max);
+    for (var i = 1; i + 1 < nodes.length; i++) {
+      if (values[i] >= values[i - 1] && values[i] >= values[i + 1]) {
+        best = math.max(best, _maximizeCore(score, nodes[i - 1], nodes[i + 1]));
+      }
+    }
+    return best;
+  }
+
+  final center = clearance(0);
+  if (!(center > 0)) return 0;
+  var width = 0.0;
+  for (final sign in [-1, 1]) {
+    var lo = 0.0, fl = center, hi = .001, fh = clearance(sign * hi);
+    while (fh > 0 && hi < math.pi / 2) {
+      lo = hi;
+      fl = fh;
+      hi = math.min(math.pi / 2, hi * 2);
+      fh = clearance(sign * hi);
+    }
+    if (fh > 0) return 0;
+    var side = 0;
+    for (var i = 0; i < 45 && hi - lo > 1e-7; i++) {
+      var mid = (lo * fh - hi * fl) / (fh - fl);
+      if (!(mid > lo && mid < hi) || i % 8 == 7) mid = (lo + hi) / 2;
+      final f = clearance(sign * mid);
+      if (f > 0) {
+        lo = mid;
+        fl = f;
+        if (side == 1) fh *= .5;
+        side = 1;
+      } else if (f < 0) {
+        hi = mid;
+        fh = f;
+        if (side == -1) fl *= .5;
+        side = -1;
+      } else {
+        lo = hi = mid;
+        break;
+      }
+    }
+    width += (lo + hi) / 2 * _re;
+  }
+  return width;
+}
+
 ({double separation, double mr, double sr, double magnitude}) _disks(
   List<List<double>> pair,
   List<double> position,
@@ -630,54 +819,7 @@ _details(_Solar event) {
         begin = local.contacts[SolarEclipseContact.centralBegin],
         end = local.contacts[SolarEclipseContact.centralEnd];
     if (begin != null) duration = (end! - begin) * 86400;
-    final positions = <List<double>?>[];
-    for (final time in [t - 1 / 1440, t + 1 / 1440]) {
-      final a = event.at(time), p = _axis(a).point;
-      if (p == null) {
-        positions.add(null);
-      } else {
-        final l = _location(_shadow(a, p), time);
-        positions.add(
-          _observer(
-            t,
-            Observer(longitudeDeg: l.longitudeDeg, latitudeDeg: l.latitudeDeg),
-          ),
-        );
-      }
-    }
-    if (positions.every((p) => p != null)) {
-      final normal = unit([v[0], v[1], v[2] / (_b * _b)]),
-          across = unit(cross(normal, sub(positions[1]!, positions[0]!)));
-      double boundary(double angle) {
-        final point = _surface(
-              add(
-                scale(v, math.cos(angle)),
-                scale(across, _re * math.sin(angle)),
-              ),
-            ),
-            d = _disks(event.provider.evaluate(t), point);
-        return (d.mr - d.sr).abs() - d.separation;
-      }
-
-      final widths = <double>[];
-      for (final sign in [-1, 1]) {
-        var lo = 0.0, hi = .001;
-        while (hi < 1.5 && boundary(sign * hi) > 0) {
-          hi *= 2;
-        }
-        if (boundary(sign * hi) > 0) break;
-        for (var i = 0; i < 32; i++) {
-          final mid = (lo + hi) / 2;
-          if (boundary(sign * mid) > 0) {
-            lo = mid;
-          } else {
-            hi = mid;
-          }
-        }
-        widths.add((lo + hi) / 2 * _re);
-      }
-      if (widths.length == 2) width = widths[0] + widths[1];
-    }
+    width = _sweptPathWidth(event, v);
   }
   return (
     location: l,

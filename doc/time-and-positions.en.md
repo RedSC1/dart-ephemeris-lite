@@ -63,7 +63,9 @@ interpolation estimates.
 
 Before 1953, the historical Delta-T model includes the DE441 lunar tidal
 acceleration correction (−25.936″/century²), with a smooth 1950–1953 join
-to the annual knots. The modern and future models are unchanged. Date
+to the annual knots. The annual model before 2026 is unchanged. The future
+model bridges the 2026-12-17 IERS Bulletin A forecast knots to the SMH 2016
+long-term parabola at 2800, following Skyfield's approach. Date
 frames now use the Vondrák 2011 model's own mean obliquity with IAU 2000B
 nutation and a consistent CIO/equation-of-origins sidereal time (GAST = ERA − EO).
 See [native core synchronization](native-core-sync.md).

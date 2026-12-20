@@ -14,8 +14,8 @@ Delta-T, the 2013 hybrid and mean-radius solar/lunar contacts. Dart VM and
 dart2js parity fixtures were regenerated from JS; independent DE441 controls
 retain their original tolerances. The PMO 2026 first-contact comparison is
 explicitly model-dependent (2.29 s difference, whereas the C++ mean-radius
-oracle agrees within 0.011 s). The existing PMO path-width known-discrepancy
-skip is unchanged.
+oracle agrees within 0.011 s). The former PMO path-width discrepancy is
+resolved below.
 
 ## Local experiments and lunar track validation
 
@@ -68,6 +68,36 @@ The sums are per-window measured intervals from parallel comparisons,
 not isolated wall-clock benchmarks. The accepted subset used about one
 third of the original evaluation time. The validation samples the
 supported interval rather than enumerating every day and observer.
+
+## Solar eclipse path width
+
+The solar width now intersects the swept visible umbral/antumbral path
+with the geodetic center-line normal at greatest eclipse, rather than
+measuring the instantaneous shadow. The current Sun/Moon interpolation,
+eclipse classification, maximum and contact times are unchanged.
+The width calculation uses WGS84 observer geometry, the geometric solar
+horizon and Taiyin's spherical geodetic route-distance convention.
+
+The 2026-08-12 width changed from 282.267 km to 299.347 km, compared with
+299.342 km from C++ v1.4.0 and the unchanged 300.3 km PMO control (5 km
+tolerance). That independent control is no longer skipped.
+
+Of 51 native semi-analytic, mean-radius comparisons, 40 produced a
+finite native route width (11 extremely low-altitude cases returned NaN).
+RMS difference fell from 106.47 km to 2.83 km; for the 13 finite native
+results below 15° solar altitude, from 181.50 km to 4.69 km. The largest
+remaining native route difference (12.30 km) was investigated using
+direct native disk margins on either side of the new edges. Future
+edge coordinates were aligned for the different Delta-T conventions.
+An independent dense time-grid and spatial-bisection comparison of 230
+central eclipses, including 30 below 15° and remote dates, differed by
+at most 0.54 m. JS and Dart AOT agreed within 0.11 m in the 51-case
+public comparison; non-width results were unchanged on each runtime.
+
+Median local times for 51 complete public queries, over five alternating
+runs: JS 174 → 300 ms; Dart AOT 262 → 475 ms. The swept-width result
+requires additional geometric work, rather than merely optimizing the
+old instantaneous calculation.
 
 No new numerical file backends or solar-system barycentric model have been
 added. The lightweight apparent-position chain is still heliocentric rather

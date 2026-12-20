@@ -50,4 +50,4 @@ dart run tool/api_surface_check.dart
 dart test
 ```
 
-[Testing](test-migration.en.md) distinguishes JS comparisons, independent DE441/C++/SOFA controls and legacy PMO data. The shared 2026 eclipse-width discrepancy is not counted as passed.
+[Testing](test-migration.en.md) distinguishes JS comparisons, independent DE441/C++/SOFA controls and legacy PMO data. The 2026 eclipse-width control is enabled after the swept-path correction.
