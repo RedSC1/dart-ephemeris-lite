@@ -1,4 +1,4 @@
-// Port of js-ephemeris-lite historical civil-day profiles. MPL-2.0.
+// Port of js-ephemeris-lite historical civil-day profiles. Apache-2.0.
 import 'generated/historical_calendar_data.dart';
 import 'accuracy.dart';
 

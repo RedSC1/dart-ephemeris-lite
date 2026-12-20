@@ -5,7 +5,7 @@ const api=await import(pathToFileURL(resolve(source,'src/index.js')));
 const dir=resolve(root,'lib/src');let dart=(await Promise.all((await readdir(dir)).filter(f=>f.endsWith('.dart')&&f!=='api_metadata.dart').map(f=>readFile(resolve(dir,f),'utf8')))).join('\n');
 const camel=k=>k.toLowerCase().replace(/_([a-z0-9])/g,(_,c)=>c.toUpperCase());
 const literal=v=>Array.isArray(v)?`[${v.map(literal).join(',')}]`:v&&typeof v==='object'?`{${Object.entries(v).map(([k,x])=>`${JSON.stringify(k)}:${literal(x)}`).join(',')}}`:JSON.stringify(v);
-let out='// GENERATED from public JS metadata; do not edit. MPL-2.0.\n';const mapped={};
+let out='// GENERATED from public JS metadata; do not edit. Apache-2.0.\n';const mapped={};
 for(const [key,value] of Object.entries(api)) {
  if(!/^[A-Z][A-Z0-9_]+$/.test(key)) continue;
  const name=camel(key);

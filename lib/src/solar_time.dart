@@ -1,4 +1,4 @@
-// Port of solar-core.js and solar-time.js. MPL-2.0.
+// Port of solar-core.js and solar-time.js. Apache-2.0.
 import 'dart:math' as math;
 import 'coordinates.dart';
 import 'earth_orientation.dart';

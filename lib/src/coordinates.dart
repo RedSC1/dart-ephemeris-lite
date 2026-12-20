@@ -1,4 +1,4 @@
-// Pure Dart port of coordinates.js. MPL-2.0.
+// Pure Dart port of coordinates.js. Apache-2.0.
 import 'dart:math' as math;
 import 'ephemeris_types.dart' show j2000;
 import 'generated/coordinate_data.dart';

@@ -1,4 +1,4 @@
-// Port of js-ephemeris-lite/src/calendar-day.js. MPL-2.0.
+// Port of js-ephemeris-lite/src/calendar-day.js. Apache-2.0.
 import 'historical_calendar.dart';
 import 'time.dart';
 

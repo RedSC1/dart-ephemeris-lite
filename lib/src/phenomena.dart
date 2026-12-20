@@ -1,4 +1,4 @@
-// Port of phenomena.js. MPL-2.0.
+// Port of phenomena.js. Apache-2.0.
 import 'dart:math' as math;
 import 'apparent.dart';
 import 'disc_radii.dart';

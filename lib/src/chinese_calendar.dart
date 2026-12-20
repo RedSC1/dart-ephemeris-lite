@@ -1,4 +1,4 @@
-// Port of js-ephemeris-lite/src/chinese-calendar.js. MPL-2.0.
+// Port of js-ephemeris-lite/src/chinese-calendar.js. Apache-2.0.
 import 'dart:math' as math;
 import 'calendar_events.dart';
 import 'calendar_day.dart';

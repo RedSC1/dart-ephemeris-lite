@@ -1,5 +1,5 @@
 // Fixed-stage event route from calendar-events.js, event-fast-values.js and
-// event-rates.js. This is not the position Accuracy.fast model. MPL-2.0.
+// event-rates.js. This is not the position Accuracy.fast model. Apache-2.0.
 import 'dart:math' as math;
 import 'coordinates.dart';
 import 'sun_moon_ephemeris.dart' show j2000;

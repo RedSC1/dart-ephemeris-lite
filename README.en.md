@@ -15,7 +15,7 @@ selected compact coefficients are calibrated against DE441. See the
 third-party notices for historical-calendar sources, data provenance, licenses,
 and limitations.
 
-Current stable version: `1.2.0`. This package is the astronomy and calendar
+Current stable version: `1.3.1`. This package is the astronomy and calendar
 core. Complete BaZi and Ziwei chart systems belong to separate packages. Star
 catalog data is loaded by applications and is not bundled in the core package.
 
@@ -23,7 +23,7 @@ catalog data is loaded by applications and is not bundled in the core package.
 
 ```yaml
 dependencies:
-  ephemeris_lite: ^1.2.0
+  ephemeris_lite: ^1.3.1
 ```
 
 Run `dart pub get`, or `flutter pub get` in a Flutter project.
@@ -96,6 +96,6 @@ and the [pub.dev API reference](https://pub.dev/documentation/ephemeris_lite/lat
 
 ## License and attribution
 
-[MPL-2.0](https://github.com/RedSC1/dart-ephemeris-lite/blob/main/LICENSE) ·
+[Apache-2.0](https://github.com/RedSC1/dart-ephemeris-lite/blob/main/LICENSE) ·
 [Third-party notices](https://github.com/RedSC1/dart-ephemeris-lite/blob/main/THIRD_PARTY_NOTICES.md) ·
 [中文第三方声明](https://github.com/RedSC1/dart-ephemeris-lite/blob/main/THIRD_PARTY_NOTICES.zh-CN.md)

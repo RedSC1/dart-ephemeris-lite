@@ -1,4 +1,4 @@
-// Port of apparent.js. MPL-2.0. No barycentric solar reflex, EOP,
+// Port of apparent.js. Apache-2.0. No barycentric solar reflex, EOP,
 // multi-body deflection or Shapiro delay. TT approximates TDB.
 import 'dart:math' as math;
 import 'accuracy.dart';

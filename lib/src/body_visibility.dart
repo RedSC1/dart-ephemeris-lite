@@ -1,4 +1,4 @@
-// Port of body-visibility.js. MPL-2.0.
+// Port of body-visibility.js. Apache-2.0.
 import 'dart:math' as math;
 import 'apparent.dart';
 import 'ephemeris.dart';

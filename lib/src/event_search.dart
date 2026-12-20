@@ -1,4 +1,4 @@
-// Port of the scalar/angle crossing primitives in event-search.js. MPL-2.0.
+// Port of the scalar/angle crossing primitives in event-search.js. Apache-2.0.
 import 'dart:math' as math;
 import 'sky_math.dart';
 import 'apparent.dart';

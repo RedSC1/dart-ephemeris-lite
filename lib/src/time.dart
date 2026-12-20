@@ -1,4 +1,4 @@
-// Port of js-ephemeris-lite/src/time.js. MPL-2.0.
+// Port of js-ephemeris-lite/src/time.js. Apache-2.0.
 import 'dart:math' as math;
 import 'generated/delta_t_data.dart';
 

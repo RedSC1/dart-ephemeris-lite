@@ -1,4 +1,4 @@
-// Port of js-ephemeris-lite/src/ganzhi.js. MPL-2.0.
+// Port of js-ephemeris-lite/src/ganzhi.js. Apache-2.0.
 import 'chinese_calendar.dart';
 import 'historical_calendar.dart';
 import 'time.dart';

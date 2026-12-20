@@ -1,4 +1,4 @@
-// Port of orbital-events.js. MPL-2.0. All search epochs are JD(TT).
+// Port of orbital-events.js. Apache-2.0. All search epochs are JD(TT).
 import 'dart:math' as math;
 import 'apparent.dart';
 import 'coordinates.dart';

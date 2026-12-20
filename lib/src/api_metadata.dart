@@ -1,4 +1,4 @@
-// GENERATED from public JS metadata; do not edit. MPL-2.0.
+// GENERATED from public JS metadata; do not edit. Apache-2.0.
 const accuracy = {"FAST": "fast", "MID": "mid", "ACCURATE": "accurate"};
 const apparentModelInfo = {
   "inputTimeScale": "TT",

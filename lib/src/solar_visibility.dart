@@ -1,4 +1,4 @@
-// Port of solar-visibility.js. MPL-2.0.
+// Port of solar-visibility.js. Apache-2.0.
 import 'dart:math' as math;
 import 'sun_moon_ephemeris.dart';
 import 'observer.dart';
