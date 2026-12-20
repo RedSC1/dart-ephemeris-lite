@@ -143,7 +143,10 @@ List<double>? _fitDailyCurve(List<List<double>> matrix) {
           hi = start + i / _scan,
           fl = altitude(lo),
           fh = altitude(hi);
-      if (fl == 0 || fh == 0 || (fl < 0) == (fh < 0) || (fl < 0) != (prev < 0)) {
+      if (fl == 0 ||
+          fh == 0 ||
+          (fl < 0) == (fh < 0) ||
+          (fl < 0) != (prev < 0)) {
         return null;
       }
       brackets.add((lo: lo, hi: hi, rising: fl < 0));

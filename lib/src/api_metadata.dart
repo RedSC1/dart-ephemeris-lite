@@ -32,8 +32,7 @@ const deltaTInfo = {
   "annualStartYear": 1953,
   "annualEndYear": 2026,
   "futureFormulaStartYear": 2800,
-  "futureModel":
-      "Skyfield-style cubic bridge to SMH 2016 long-term parabola",
+  "futureModel": "Skyfield-style cubic bridge to SMH 2016 long-term parabola",
   "annualInterpolation": "Catmull-Rom cubic Hermite",
 };
 const ephemerisFrameInfo = {
