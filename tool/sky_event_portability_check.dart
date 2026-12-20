@@ -178,7 +178,7 @@ void main() {
         events[3].direction != MotionDirection.direct) {
       throw StateError('Event epoch or direction');
     }
-    if ((events[4].time.jdTT - 2460764.5966234766).abs() * 86400 >= 0.1 ||
+    if ((events[4].time.jdTT - 2460764.596623469).abs() * 86400 >= 0.1 ||
         events[4].direction != MotionDirection.retrograde) {
       throw StateError('Event epoch or direction');
     }
@@ -273,7 +273,7 @@ void main() {
       1721059.5,
       options: ApparentOptions(accuracy: Accuracy.fast, frame: SkyFrame.j2000),
     );
-    if ((m.phaseCycle - 0.23423814239522756).abs() > 1e-12 ||
+    if ((m.phaseCycle - 0.23423812874687006).abs() > 1e-12 ||
         m.waxing != true ||
         (m.illuminatedFraction! - 0.45198739588553394).abs() > 1e-12) {
       throw StateError('Moon phase');
@@ -287,7 +287,7 @@ void main() {
         frame: SkyFrame.meanOfDate,
       ),
     );
-    if ((m.phaseCycle - 0.23423688030557407).abs() > 1e-12 ||
+    if ((m.phaseCycle - 0.2342368666571106).abs() > 1e-12 ||
         m.waxing != true ||
         (m.illuminatedFraction! - 0.45198347401218164).abs() > 1e-12) {
       throw StateError('Moon phase');
@@ -298,7 +298,7 @@ void main() {
       2415020.5,
       options: ApparentOptions(accuracy: Accuracy.mid, frame: SkyFrame.j2000),
     );
-    if ((m.phaseCycle - 0.9785094692644966).abs() > 1e-12 ||
+    if ((m.phaseCycle - 0.9785094692648673).abs() > 1e-12 ||
         m.waxing != false ||
         (m.illuminatedFraction! - 0.0046672605897474795).abs() > 1e-12) {
       throw StateError('Moon phase');
@@ -312,7 +312,7 @@ void main() {
         frame: SkyFrame.trueOfDate,
       ),
     );
-    if ((m.phaseCycle - 0.9785092582576108).abs() > 1e-12 ||
+    if ((m.phaseCycle - 0.9785092582579815).abs() > 1e-12 ||
         m.waxing != false ||
         (m.illuminatedFraction! - 0.004667405153529813).abs() > 1e-12) {
       throw StateError('Moon phase');
@@ -326,7 +326,7 @@ void main() {
         frame: SkyFrame.j2000,
       ),
     );
-    if ((m.phaseCycle - 0.8415185543874258).abs() > 1e-12 ||
+    if ((m.phaseCycle - 0.841518554387375).abs() > 1e-12 ||
         m.waxing != false ||
         (m.illuminatedFraction! - 0.23016541480603053).abs() > 1e-12) {
       throw StateError('Moon phase');
@@ -340,7 +340,7 @@ void main() {
         frame: SkyFrame.trueOfDate,
       ),
     );
-    if ((m.phaseCycle - 0.8415184686326581).abs() > 1e-12 ||
+    if ((m.phaseCycle - 0.8415184686326073).abs() > 1e-12 ||
         m.waxing != false ||
         (m.illuminatedFraction! - 0.23016564128585526).abs() > 1e-12) {
       throw StateError('Moon phase');
@@ -354,7 +354,7 @@ void main() {
         frame: SkyFrame.meanOfDate,
       ),
     );
-    if ((m.phaseCycle - 0.4059333869173238).abs() > 1e-12 ||
+    if ((m.phaseCycle - 0.4059333869159603).abs() > 1e-12 ||
         m.waxing != true ||
         (m.illuminatedFraction! - 0.9139055945289062).abs() > 1e-12) {
       throw StateError('Moon phase');
@@ -368,7 +368,7 @@ void main() {
         frame: SkyFrame.trueOfDate,
       ),
     );
-    if ((m.phaseCycle - 0.4059328280124112).abs() > 1e-12 ||
+    if ((m.phaseCycle - 0.40593282801104763).abs() > 1e-12 ||
         m.waxing != true ||
         (m.illuminatedFraction! - 0.9139046800130016).abs() > 1e-12) {
       throw StateError('Moon phase');
@@ -382,7 +382,7 @@ void main() {
         frame: SkyFrame.meanOfDate,
       ),
     );
-    if ((m.phaseCycle - 0.09336458118762102).abs() > 1e-12 ||
+    if ((m.phaseCycle - 0.09336458299214077).abs() > 1e-12 ||
         m.waxing != true ||
         (m.illuminatedFraction! - 0.0856538919097134).abs() > 1e-12) {
       throw StateError('Moon phase');

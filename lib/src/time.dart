@@ -196,6 +196,30 @@ double _hermite(double x, double p0, double p1, double m0, double m1) {
       (x3 - x2) * m1;
 }
 
+// Same DE441 historical tide correction and 1950–1953 bridge as Taiyin 1.4.0.
+double _tidalCorrection(double y, double baseline) {
+  final u = (y - 1955.5) / 100;
+  return -0.91072 * (-25.936 - baseline) * u * u;
+}
+
+double _tidalCorrectionRate(double y, double baseline) =>
+    -0.91072 * (-25.936 - baseline) * 2 * (y - 1955.5) / 10000;
+
+double _historicalDeltaT(double y) {
+  final r = s15Spline[s15Spline.length - 2], end = r[1];
+  if (y < end) return _s15(y) + _tidalCorrection(y, -25.82);
+  final span = 1953 - end;
+  return _hermite(
+    (y - end) / span,
+    r[2] + r[3] + r[4] + r[5] + _tidalCorrection(end, -25.82),
+    annualDeltaT[0],
+    ((3 * r[2] + 2 * r[3] + r[4]) / (end - r[0]) +
+            _tidalCorrectionRate(end, -25.82)) *
+        span,
+    (annualDeltaT[1] - annualDeltaT[0]) * span,
+  );
+}
+
 /// 估算十进制年份 [year] 的 ΔT = TT − UT1，单位为秒。
 ///
 /// 历史拟合、近现代年表与未来模型分段衔接。未来段包含实验性拟合，
@@ -207,7 +231,7 @@ double _hermite(double x, double p0, double p1, double m0, double m1) {
 /// 2027 年后的过渡与未来段为实验性拟合，不是 IERS 预测。
 double deltaTSeconds(double year) {
   if (!year.isFinite) return year;
-  if (year >= -720 && year < 1953) return _s15(year);
+  if (year >= -720 && year < 1953) return _historicalDeltaT(year);
   const start = 1953;
   final end = start + annualDeltaT.length - 1;
   if (year >= start && year < end) {
@@ -228,14 +252,14 @@ double deltaTSeconds(double year) {
       (p3 - p1) / (i3 - i) * dt,
     );
   }
-  if (year < -820) return _longTerm(year);
+  if (year < -820) return _longTerm(year) + _tidalCorrection(year, -26);
   if (year < -720) {
     return _hermite(
       (year + 820) / 100,
-      _longTerm(-820),
-      _s15(-720),
-      _longTermRate(-820) * 100,
-      _s15(-720, derivative: true) * 100,
+      _longTerm(-820) + _tidalCorrection(-820, -26),
+      _s15(-720) + _tidalCorrection(-720, -25.82),
+      (_longTermRate(-820) + _tidalCorrectionRate(-820, -26)) * 100,
+      (_s15(-720, derivative: true) + _tidalCorrectionRate(-720, -25.82)) * 100,
     );
   }
   if (year < end + 1) {

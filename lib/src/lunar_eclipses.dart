@@ -9,7 +9,7 @@ import 'observer.dart';
 import 'sky_math.dart';
 import 'time.dart';
 
-const _re = 6378.137, _rm = .2725076 * _re, _rs = 695700.0;
+const _re = 6378.137, _rm = 1737.4, _rs = 695700.0;
 const _month = 29.5306, _d = math.pi / 180;
 
 enum LunarEclipseKind { penumbral, partial, total }

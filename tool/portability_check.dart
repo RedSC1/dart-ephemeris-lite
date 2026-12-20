@@ -9,7 +9,7 @@ void main() {
       false,
       Accuracy.fast,
       EventSolver.auto,
-      -433788.1283576391,
+      -433788.12835722475,
     ),
     (
       -433756.686,
@@ -17,7 +17,7 @@ void main() {
       true,
       Accuracy.fast,
       EventSolver.auto,
-      -433757.7268251851,
+      -433757.72680312506,
     ),
     (
       -433756.686,
@@ -25,7 +25,7 @@ void main() {
       false,
       Accuracy.mid,
       EventSolver.auto,
-      -433607.7452926087,
+      -433607.7452924202,
     ),
     (
       -433756.686,
@@ -33,7 +33,7 @@ void main() {
       true,
       Accuracy.mid,
       EventSolver.auto,
-      -433741.99838238175,
+      -433741.99831222557,
     ),
     (
       -433756.686,
@@ -41,7 +41,7 @@ void main() {
       true,
       Accuracy.accurate,
       EventSolver.auto,
-      -433764.3662409004,
+      -433764.36610213685,
     ),
     (
       -433756.686,
@@ -49,7 +49,7 @@ void main() {
       false,
       Accuracy.accurate,
       EventSolver.safeguarded,
-      -433788.12835250853,
+      -433788.12835221726,
     ),
     (
       1355968.314,
@@ -57,7 +57,7 @@ void main() {
       false,
       Accuracy.fast,
       EventSolver.auto,
-      1356083.095994127,
+      1356083.0959941268,
     ),
     (
       1355968.314,
@@ -65,9 +65,9 @@ void main() {
       true,
       Accuracy.fast,
       EventSolver.auto,
-      1355958.6040228126,
+      1355958.6040241653,
     ),
-    (1355968.314, 0, true, Accuracy.mid, EventSolver.auto, 1355965.3491226572),
+    (1355968.314, 0, true, Accuracy.mid, EventSolver.auto, 1355965.3491218141),
     (
       1355968.314,
       1.5707963267948966,
@@ -82,7 +82,7 @@ void main() {
       true,
       Accuracy.accurate,
       EventSolver.auto,
-      1355980.191295824,
+      1355980.1912952946,
     ),
     (
       1355968.314,
@@ -90,9 +90,9 @@ void main() {
       true,
       Accuracy.accurate,
       EventSolver.safeguarded,
-      1355965.3491236204,
+      1355965.349122782,
     ),
-    (1721218.314, 0, true, Accuracy.fast, EventSolver.auto, 1721229.066115328),
+    (1721218.314, 0, true, Accuracy.fast, EventSolver.auto, 1721229.0661153335),
     (
       1721218.314,
       1.5707963267948966,
@@ -107,7 +107,7 @@ void main() {
       true,
       Accuracy.mid,
       EventSolver.auto,
-      1721214.3395331416,
+      1721214.3395332047,
     ),
     (
       1721218.314,
@@ -139,7 +139,7 @@ void main() {
       true,
       Accuracy.fast,
       EventSolver.auto,
-      2299039.801015682,
+      2299039.8010156816,
     ),
     (
       2299043.814,
@@ -163,7 +163,7 @@ void main() {
       true,
       Accuracy.accurate,
       EventSolver.auto,
-      2299031.780152899,
+      2299031.780152888,
     ),
     (
       2299043.814,
@@ -268,9 +268,9 @@ void main() {
       true,
       Accuracy.fast,
       EventSolver.auto,
-      2816954.894753429,
+      2816954.8947533765,
     ),
-    (2816968.314, 0, true, Accuracy.mid, EventSolver.auto, 2816961.821853508),
+    (2816968.314, 0, true, Accuracy.mid, EventSolver.auto, 2816961.8218535045),
     (
       2816968.314,
       1.5707963267948966,
@@ -285,7 +285,7 @@ void main() {
       true,
       Accuracy.accurate,
       EventSolver.auto,
-      2816976.387300767,
+      2816976.3873007447,
     ),
     (
       2816968.314,
@@ -293,9 +293,9 @@ void main() {
       true,
       Accuracy.accurate,
       EventSolver.safeguarded,
-      2816961.8218544032,
+      2816961.821854403,
     ),
-    (5337193.314, 0, true, Accuracy.fast, EventSolver.auto, 5337191.43287275),
+    (5337193.314, 0, true, Accuracy.fast, EventSolver.auto, 5337191.432870397),
     (
       5337193.314,
       1.5707963267948966,
@@ -310,7 +310,7 @@ void main() {
       true,
       Accuracy.mid,
       EventSolver.auto,
-      5337206.566799736,
+      5337206.5667657405,
     ),
     (
       5337193.314,
@@ -326,7 +326,7 @@ void main() {
       false,
       Accuracy.mid,
       EventSolver.safeguarded,
-      5337038.605501308,
+      5337038.605501514,
     ),
   ];
   for (final (near, target, lunar, accuracy, solver, expected) in rows) {

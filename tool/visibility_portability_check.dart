@@ -134,7 +134,7 @@ void main() {
     }
     check(a.rises, []);
     check(a.sets, []);
-    check(a.upperTransits, [2461395.866437073]);
+    check(a.upperTransits, [2461395.8664370803]);
     check(a.lowerTransits, [2461395.366568044]);
   }
   {
@@ -192,7 +192,7 @@ void main() {
     if (a.altitudeState != AltitudeState.crosses) {
       throw StateError('Altitude state');
     }
-    check(a.rises, [2460410.4418119485]);
+    check(a.rises, [2460410.441811942]);
     check(a.sets, [2460409.9721888066]);
     check(a.upperTransits, [2460409.692345664]);
     check(a.lowerTransits, [2460410.2107245577]);
@@ -205,15 +205,15 @@ void main() {
       options: BodyVisibilityOptions(
         limb: DiscLimb.center,
         refraction: false,
-        horizonDegrees: 82.13378780917505,
+        horizonDegrees: 82.13378783028817,
         apparent: ApparentOptions(accuracy: Accuracy.accurate),
       ),
     );
     if (a.altitudeState != AltitudeState.crosses) {
       throw StateError('Altitude state');
     }
-    check(a.rises, [2460410.0009373166]);
-    check(a.sets, [2460410.001007203]);
+    check(a.rises, [2460410.0009373203]);
+    check(a.sets, [2460410.001007202]);
     check(a.upperTransits, [2460410.0009948835]);
     check(a.lowerTransits, [2460409.501088217]);
   }
@@ -231,8 +231,8 @@ void main() {
     if (a.altitudeState != AltitudeState.crosses) {
       throw StateError('Solar state');
     }
-    check(a.rise == null ? [] : [a.rise!], [2461120.4284321317]);
-    check(a.set == null ? [] : [a.set!], [2461120.9353743745]);
+    check(a.rise == null ? [] : [a.rise!], [2461120.428432132]);
+    check(a.set == null ? [] : [a.set!], [2461120.9353743754]);
   }
   {
     final a = computeSolarRiseSetFast(
@@ -252,8 +252,8 @@ void main() {
     if (a.altitudeState != AltitudeState.crosses) {
       throw StateError('Solar state');
     }
-    check(a.rise == null ? [] : [a.rise!], [2461120.046865414]);
-    check(a.set == null ? [] : [a.set!], [2461120.5470774695]);
+    check(a.rise == null ? [] : [a.rise!], [2461120.0468654144]);
+    check(a.set == null ? [] : [a.set!], [2461120.5470774705]);
   }
   {
     final a = computeSolarRiseSetFast(
@@ -269,8 +269,8 @@ void main() {
     if (a.altitudeState != AltitudeState.crosses) {
       throw StateError('Solar state');
     }
-    check(a.rise == null ? [] : [a.rise!], [2461120.698282336]);
-    check(a.set == null ? [] : [a.set!], [2461120.205093324]);
+    check(a.rise == null ? [] : [a.rise!], [2461120.698282337]);
+    check(a.set == null ? [] : [a.set!], [2461120.205093325]);
   }
   {
     final a = computeSolarRiseSetFast(
@@ -287,7 +287,7 @@ void main() {
       throw StateError('Solar state');
     }
     check(a.rise == null ? [] : [a.rise!], [2461120.651122695]);
-    check(a.set == null ? [] : [a.set!], [2461120.3612829475]);
+    check(a.set == null ? [] : [a.set!], [2461120.3612829484]);
   }
   {
     final a = computeSolarRiseSetFast(
@@ -303,8 +303,8 @@ void main() {
     if (a.altitudeState != AltitudeState.crosses) {
       throw StateError('Solar state');
     }
-    check(a.rise == null ? [] : [a.rise!], [2461212.2486534533]);
-    check(a.set == null ? [] : [a.set!], [2461212.753719073]);
+    check(a.rise == null ? [] : [a.rise!], [2461212.2486534542]);
+    check(a.set == null ? [] : [a.set!], [2461212.7537190737]);
   }
   {
     final a = computeSolarRiseSetFast(
@@ -337,8 +337,8 @@ void main() {
     if (a.altitudeState != AltitudeState.crosses) {
       throw StateError('Solar state');
     }
-    check(a.rise == null ? [] : [a.rise!], [-470270.6235347137]);
-    check(a.set == null ? [] : [a.set!], [-470270.03937370254]);
+    check(a.rise == null ? [] : [a.rise!], [-470270.62348529184]);
+    check(a.set == null ? [] : [a.set!], [-470270.03933108586]);
   }
   {
     final a = computeSolarRiseSetFast(
@@ -354,8 +354,8 @@ void main() {
     if (a.altitudeState != AltitudeState.crosses) {
       throw StateError('Solar state');
     }
-    check(a.rise == null ? [] : [a.rise!], [1721229.3610880813]);
-    check(a.set == null ? [] : [a.set!], [1721229.987582226]);
+    check(a.rise == null ? [] : [a.rise!], [1721229.3610896233]);
+    check(a.set == null ? [] : [a.set!], [1721229.9875838368]);
   }
   {
     final a = computeSolarRiseSetFast(
@@ -371,8 +371,8 @@ void main() {
     if (a.altitudeState != AltitudeState.crosses) {
       throw StateError('Solar state');
     }
-    check(a.rise == null ? [] : [a.rise!], [5373656.376346787]);
-    check(a.set == null ? [] : [a.set!], [5373656.9959236]);
+    check(a.rise == null ? [] : [a.rise!], [5373656.376163724]);
+    check(a.set == null ? [] : [a.set!], [5373656.995740593]);
   }
   print('Passed 10 body and 9 solar cross-runtime windows.');
 }

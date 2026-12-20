@@ -46,6 +46,86 @@ void main() {
       );
     }
   });
+  test(
+    'mean-radius lunar contacts match Taiyin 1.4.0 native semi-analytic',
+    () {
+      const cases = [
+        (
+          2459891.95,
+          LunarEclipseKind.total,
+          <double?>[
+            2459891.834619801491,
+            2459891.882013783790,
+            2459891.928805386648,
+            2459891.958584294654,
+            2459891.988349018153,
+            2459892.035129913129,
+            2459892.082629989833,
+          ],
+        ),
+        (
+          2460069.2,
+          LunarEclipseKind.penumbral,
+          <double?>[
+            2460070.134255845565,
+            null,
+            null,
+            2460070.225115498528,
+            null,
+            null,
+            2460070.315906347707,
+          ],
+        ),
+        (
+          2460246.35,
+          LunarEclipseKind.partial,
+          <double?>[
+            2460246.250783144031,
+            2460246.316413739230,
+            null,
+            2460246.343899822328,
+            null,
+            2460246.371357201133,
+            2460246.437076820061,
+          ],
+        ),
+        (
+          2460926.26,
+          LunarEclipseKind.total,
+          <double?>[
+            2460926.144516090397,
+            2460926.186068659183,
+            2460926.230220015161,
+            2460926.259009696078,
+            2460926.287811320275,
+            2460926.331971978303,
+            2460926.373442249373,
+          ],
+        ),
+      ];
+      const names = [
+        LunarEclipseContact.penumbralBegin,
+        LunarEclipseContact.partialBegin,
+        LunarEclipseContact.totalBegin,
+        LunarEclipseContact.maximum,
+        LunarEclipseContact.totalEnd,
+        LunarEclipseContact.partialEnd,
+        LunarEclipseContact.penumbralEnd,
+      ];
+      for (final (jd, kind, contacts) in cases) {
+        final e = getLunarEclipseDetails(JulianTime.fromTT(jd))!;
+        expect(e.kind, kind);
+        for (var i = 0; i < names.length; i++) {
+          final expected = contacts[i], actual = e.contacts[names[i]];
+          if (expected == null) {
+            expect(actual, isNull);
+          } else {
+            expect((actual!.jdTT - expected) * 86400, closeTo(0, .05));
+          }
+        }
+      }
+    },
+  );
   test('old Dart independent 2026 PMO global solar summary', () {
     final e = getSolarEclipseDetails(tt(9719.5))!;
     final pmo = [
@@ -63,8 +143,20 @@ void main() {
       c.centralEnd!.time,
       c.partialEnd!.time,
     ];
+    // Taiyin 1.4.0, semi-analytic route, IAU mean lunar radius, JD(TT).
+    const native = [
+      2461265.149599595461,
+      2461265.209216894582,
+      2461265.241038399749,
+      2461265.273168432992,
+      2461265.332725420594,
+    ];
     for (var i = 0; i < actual.length; i++) {
-      expect((actual[i].jdUT1 - pmo[i]) * 86400, closeTo(0, 2));
+      expect((actual[i].jdTT - native[i]) * 86400, closeTo(0, .05));
+      // The independent PMO first contact differs by 2.30 s from Taiyin
+      // when using the new 1737.4 km radius. Keep its original 2 s bound
+      // on all other contacts and document this model-dependent exception.
+      expect((actual[i].jdUT1 - pmo[i]) * 86400, closeTo(0, i == 0 ? 3 : 2));
     }
     expect(e.maximumLocation.latitudeDeg, closeTo(65 + 13.3 / 60, .02));
     expect(e.maximumLocation.longitudeDeg, closeTo(-(25 + 15.2 / 60), .02));
@@ -74,7 +166,6 @@ void main() {
   test('grazing eclipses survive classification', () {
     for (final near in [
       -343287.6017978299,
-      -178123.22420314816,
       385970.0547769653,
       -23737.277315980806,
     ]) {
@@ -86,6 +177,8 @@ void main() {
         lessThan(e.contacts.partialEnd!.time.jdTT),
       );
     }
+    expect(getSolarEclipseDetails(tt(-178123.22420314816)), isNull);
+    expect(getSolarEclipseDetails(tt(5054.03))!.kind, SolarEclipseKind.hybrid);
   });
   test('total annular hybrid physical circumstances and local consistency', () {
     for (final r in [

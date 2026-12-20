@@ -13,7 +13,7 @@ import 'solar_visibility.dart';
 import 'disc_radii.dart';
 
 const _re = 6378.137,
-    _rm = .2725076 * _re,
+    _rm = 1737.4,
     _rs = 695700.0,
     _b = 1 - 1 / 298.257223563,
     _d = math.pi / 180,
@@ -437,17 +437,18 @@ _Solar? _solve(int k) {
     final signs = <double>[];
     for (final time in [
       t,
-      contacts[SolarEclipseContact.centralBegin]! + 10 / 86400,
-      contacts[SolarEclipseContact.centralEnd]! - 10 / 86400,
+      contacts[SolarEclipseContact.centralBegin]!,
+      contacts[SolarEclipseContact.centralEnd]!,
     ]) {
       final g = at(time), hit = _axis(g);
-      if (hit.point == null) continue;
-      signs.add(g.l2 + (_rm / _re - g.l2) / g.z * hit.point![2]);
+      if (time == t && hit.point == null) continue;
+      final depth = time == t ? hit.point![2] : 2 - 2 * hit.vertex;
+      signs.add(g.l2 + (_rm / _re - g.l2) / g.z * depth);
     }
-    if (signs.any((x) => x > 0) && signs.any((x) => x < 0)) {
+    if (signs.any((x) => x >= 0) && signs.any((x) => x < 0)) {
       kind = SolarEclipseKind.hybrid;
     } else if (signs.isNotEmpty) {
-      kind = signs[0] > 0 ? SolarEclipseKind.total : SolarEclipseKind.annular;
+      kind = signs[0] >= 0 ? SolarEclipseKind.total : SolarEclipseKind.annular;
     }
   }
   return _Solar(kind, t, seed, contacts, provider);

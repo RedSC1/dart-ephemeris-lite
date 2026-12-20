@@ -129,7 +129,7 @@ void main() {
   }
   {
     final a = calculateFourPillars(
-      2452712.083333333,
+      2452712.083329704,
       CalendarDate(
         year: 2003,
         month: 3,
@@ -151,7 +151,7 @@ void main() {
   }
   {
     final a = calculateFourPillars(
-      2461113.083333333,
+      2461113.083334225,
       CalendarDate(
         year: 2026,
         month: 3,
@@ -173,7 +173,7 @@ void main() {
   }
   {
     final a = calculateFourPillars(
-      2816859.083333333,
+      2816859.034732059,
       CalendarDate(
         year: 3000,
         month: 3,
@@ -217,14 +217,14 @@ void main() {
   }
   {
     final a = calculateFourPillars(
-      2415084.5151738157,
+      2415084.5151734413,
       CalendarDate(
         year: 1900,
         month: 3,
         day: 6,
         hour: 8,
         minute: 21,
-        second: 51.01768612861633,
+        second: 50.98533868789673,
       ),
       options: CalendarOptions(
         mode: CalendarMode.chinaAstronomical,
@@ -276,14 +276,14 @@ void main() {
   }
   {
     final a = calculateFourPillars(
-      2415054.744095595,
+      2415054.7440952198,
       CalendarDate(
         year: 1900,
         month: 2,
         day: 4,
         hour: 13,
         minute: 51,
-        second: 29.859429001808167,
+        second: 29.827001094818115,
       ),
       options: CalendarOptions(
         mode: CalendarMode.chinaAstronomical,
@@ -298,14 +298,14 @@ void main() {
   }
   {
     final a = calculateFourPillars(
-      2415084.515155294,
+      2415084.5151549196,
       CalendarDate(
         year: 1900,
         month: 3,
         day: 6,
         hour: 8,
         minute: 21,
-        second: 49.41741317510605,
+        second: 49.385065734386444,
       ),
       options: CalendarOptions(
         mode: CalendarMode.chinaAstronomical,
@@ -364,14 +364,14 @@ void main() {
   }
   {
     final a = calculateFourPillars(
-      2415054.744091263,
+      2415054.7440908877,
       CalendarDate(
         year: 1900,
         month: 2,
         day: 4,
         hour: 13,
         minute: 51,
-        second: 29.48514014482498,
+        second: 29.45271223783493,
       ),
       options: CalendarOptions(
         mode: CalendarMode.chinaAstronomical,
@@ -386,14 +386,14 @@ void main() {
   }
   {
     final a = calculateFourPillars(
-      2415084.5151566234,
+      2415084.515156249,
       CalendarDate(
         year: 1900,
         month: 3,
         day: 6,
         hour: 8,
         minute: 21,
-        second: 49.53227877616882,
+        second: 49.49993133544922,
       ),
       options: CalendarOptions(
         mode: CalendarMode.chinaAstronomical,
@@ -423,14 +423,14 @@ void main() {
   }
   {
     final a = calculateFourPillars(
-      2415114.7449042243,
+      2415114.744903851,
       CalendarDate(
         year: 1900,
         month: 4,
         day: 5,
         hour: 13,
         minute: 52,
-        second: 39.724992513656616,
+        second: 39.69272553920746,
       ),
       options: CalendarOptions(
         mode: CalendarMode.chinaAstronomical,
@@ -445,14 +445,14 @@ void main() {
   }
   {
     final a = calculateFourPillars(
-      2461075.334814935,
+      2461075.3348149336,
       CalendarDate(
         year: 2026,
         month: 2,
         day: 4,
         hour: 4,
         minute: 2,
-        second: 8.010396659374237,
+        second: 7.93467789888382,
       ),
       options: CalendarOptions(
         mode: CalendarMode.chinaAstronomical,
@@ -467,14 +467,14 @@ void main() {
   }
   {
     final a = calculateFourPillars(
-      2461105.0826355196,
+      2461105.082635518,
       CalendarDate(
         year: 2026,
         month: 3,
         day: 5,
         hour: 21,
         minute: 58,
-        second: 59.708903431892395,
+        second: 59.631977677345276,
       ),
       options: CalendarOptions(
         mode: CalendarMode.chinaAstronomical,
@@ -489,14 +489,14 @@ void main() {
   }
   {
     final a = calculateFourPillars(
-      2461075.3348108395,
+      2461075.334810838,
       CalendarDate(
         year: 2026,
         month: 2,
         day: 4,
         hour: 4,
         minute: 2,
-        second: 7.656546235084534,
+        second: 7.580827474594116,
       ),
       options: CalendarOptions(
         mode: CalendarMode.chinaAstronomical,
@@ -511,14 +511,14 @@ void main() {
   }
   {
     final a = calculateFourPillars(
-      2461105.082638124,
+      2461105.0826381226,
       CalendarDate(
         year: 2026,
         month: 3,
         day: 5,
         hour: 21,
         minute: 58,
-        second: 59.93392735719681,
+        second: 59.85700160264969,
       ),
       options: CalendarOptions(
         mode: CalendarMode.chinaAstronomical,
@@ -533,14 +533,14 @@ void main() {
   }
   {
     final a = calculateFourPillars(
-      2461075.334808471,
+      2461075.3348084697,
       CalendarDate(
         year: 2026,
         month: 2,
         day: 4,
         hour: 4,
         minute: 2,
-        second: 7.451920509338379,
+        second: 7.376201748847961,
       ),
       options: CalendarOptions(
         mode: CalendarMode.chinaAstronomical,
@@ -555,14 +555,14 @@ void main() {
   }
   {
     final a = calculateFourPillars(
-      2461105.082630007,
+      2461105.0826300057,
       CalendarDate(
         year: 2026,
         month: 3,
         day: 5,
         hour: 21,
         minute: 58,
-        second: 59.23262357711792,
+        second: 59.1556978225708,
       ),
       options: CalendarOptions(
         mode: CalendarMode.chinaAstronomical,

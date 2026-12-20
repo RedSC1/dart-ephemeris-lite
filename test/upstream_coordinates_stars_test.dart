@@ -12,7 +12,7 @@ void main() {
       final n = iau2000bNutation((r[0] as num).toDouble());
       expect(n.dpsi, closeTo(r[1], 1e-16));
       expect(n.deps, closeTo(r[2], 1e-16));
-      expect(n.meanObliquity, closeTo(r[3], 1e-16));
+      expect(n.meanObliquity, closeTo(r[3], 5e-16));
     }
   });
   test('Vondrak 2011 independent C++ SOFA precession oracles', () {

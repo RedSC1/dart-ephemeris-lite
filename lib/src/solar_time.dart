@@ -1,6 +1,7 @@
 // Port of solar-core.js and solar-time.js. MPL-2.0.
 import 'dart:math' as math;
 import 'coordinates.dart';
+import 'earth_orientation.dart';
 import 'sun_moon_ephemeris.dart';
 import 'sky_math.dart';
 import 'time.dart';
@@ -37,16 +38,7 @@ void _longitude(double longitude) {
 double greenwichMeanSiderealTimeRadians(double jdUT1, double jdTT) {
   _finite(jdUT1, 'jdUT1');
   _finite(jdTT, 'jdTT');
-  final era = _tau * (0.7790572732640 + 1.00273781191135448 * (jdUT1 - j2000)),
-      t = (jdTT - j2000) / 36525;
-  final correction =
-      0.014506 +
-      4612.156534 * t +
-      1.3915817 * math.pow(t, 2) -
-      0.00000044 * math.pow(t, 3) -
-      0.000029956 * math.pow(t, 4) -
-      0.0000000368 * math.pow(t, 5);
-  return _normalize(era + correction * arcsecToRad);
+  return _normalize(earthRotationAngle(jdUT1) - meanEquationOfOrigins(jdTT));
 }
 
 /// 计算格林尼治视恒星时，返回归一化弧度。
@@ -59,8 +51,7 @@ double greenwichApparentSiderealTimeRadians(
 }) {
   final n = nutation ?? iau2000bNutation(jdTT);
   return _normalize(
-    greenwichMeanSiderealTimeRadians(jdUT1, jdTT) +
-        n.dpsi * math.cos(n.trueObliquity),
+    earthRotationAngle(jdUT1) - apparentEquationOfOrigins(jdTT, n),
   );
 }
 

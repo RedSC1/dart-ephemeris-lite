@@ -6,8 +6,8 @@
       "kind": "partial",
       "maximum": -23737.266833076905,
       "contacts": {
-        "partialBegin": -23737.269993693,
-        "partialEnd": -23737.263539172593,
+        "partialBegin": -23737.26970868666,
+        "partialEnd": -23737.26382394338,
         "centralBegin": null,
         "centralEnd": null
       }
@@ -17,8 +17,8 @@
       "kind": "total",
       "maximum": 8864.262842802793,
       "contacts": {
-        "partialBegin": 8864.155139496524,
-        "partialEnd": 8864.370486503363,
+        "partialBegin": 8864.155147510934,
+        "partialEnd": 8864.370478480283,
         "centralBegin": 8864.19524800133,
         "centralEnd": 8864.330305585618
       }
@@ -30,10 +30,10 @@
       "kind": "partial",
       "maximum": 7992.877840471799,
       "contacts": {
-        "penumbralBegin": 7992.7510893482495,
-        "penumbralEnd": 7993.004620315299,
-        "partialBegin": 7992.805239236705,
-        "partialEnd": 7992.950432772074,
+        "penumbralBegin": 7992.751098694537,
+        "penumbralEnd": 7993.004610966217,
+        "partialBegin": 7992.805249331311,
+        "partialEnd": 7992.9504226779345,
         "totalBegin": null,
         "totalEnd": null
       }
@@ -43,12 +43,12 @@
       "kind": "total",
       "maximum": 8170.675483291981,
       "contacts": {
-        "penumbralBegin": 8170.56379575304,
-        "penumbralEnd": 8170.78712807012,
-        "partialBegin": 8170.603281710513,
-        "partialEnd": 8170.747700300284,
-        "totalBegin": 8170.645744382155,
-        "totalEnd": 8170.705230875623
+        "penumbralBegin": 8170.56380372097,
+        "penumbralEnd": 8170.787120106381,
+        "partialBegin": 8170.603289820936,
+        "partialEnd": 8170.74769218893,
+        "totalBegin": 8170.645735145763,
+        "totalEnd": 8170.705240113877
       }
     },
     {
@@ -56,12 +56,12 @@
       "kind": "total",
       "maximum": 8346.958584278114,
       "contacts": {
-        "penumbralBegin": 8346.834611129269,
-        "penumbralEnd": 8347.082638711456,
-        "partialBegin": 8346.882004870355,
-        "partialEnd": 8347.035138762809,
-        "totalBegin": 8346.928815712008,
-        "totalEnd": 8346.988338561981
+        "penumbralBegin": 8346.83461982037,
+        "penumbralEnd": 8347.082630013369,
+        "partialBegin": 8346.882013749118,
+        "partialEnd": 8347.035129885908,
+        "totalBegin": 8346.928805318448,
+        "totalEnd": 8346.988348953213
       }
     },
     {
@@ -69,8 +69,8 @@
       "kind": "penumbral",
       "maximum": 8525.225115515328,
       "contacts": {
-        "penumbralBegin": 8525.13424484642,
-        "penumbralEnd": 8525.315917372944,
+        "penumbralBegin": 8525.134255865363,
+        "penumbralEnd": 8525.31590636052,
         "partialBegin": null,
         "partialEnd": null,
         "totalBegin": null,
@@ -82,10 +82,10 @@
       "kind": "partial",
       "maximum": 8701.343899804879,
       "contacts": {
-        "penumbralBegin": 8701.250773029153,
-        "penumbralEnd": 8701.437086912554,
-        "partialBegin": 8701.316391499464,
-        "partialEnd": 8701.371379279282,
+        "penumbralBegin": 8701.250783130277,
+        "penumbralEnd": 8701.437076805376,
+        "partialBegin": 8701.316413676117,
+        "partialEnd": 8701.371357104026,
         "totalBegin": null,
         "totalEnd": null
       }
@@ -95,8 +95,8 @@
       "kind": "penumbral",
       "maximum": 8849.80140990924,
       "contacts": {
-        "penumbralBegin": 8849.702892538393,
-        "penumbralEnd": 8849.899902566103,
+        "penumbralBegin": 8849.702904521255,
+        "penumbralEnd": 8849.899890586035,
         "partialBegin": null,
         "partialEnd": null,
         "totalBegin": null,

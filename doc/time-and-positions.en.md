@@ -61,6 +61,13 @@ the IERS 20 C04 daily UT1-UTC series. The package stores only those annual
 knots, not the complete C04 file, so values within each year remain compact
 interpolation estimates.
 
+Before 1953, the historical Delta-T model includes the DE441 lunar tidal
+acceleration correction (−25.936″/century²), with a smooth 1950–1953 join
+to the annual knots. The modern and future models are unchanged. Date
+frames now use the Vondrák 2011 model's own mean obliquity with IAU 2000B
+nutation and a consistent CIO/equation-of-origins sidereal time (GAST = ERA − EO).
+See [native core synchronization](native-core-sync.md).
+
 `DateTime` is imported by timestamp, not by reinterpreting civil fields. Civil dates use the hybrid Julian/Gregorian calendar with the 1582-10-15 cutover and astronomical year numbering (0 = 1 BCE). Use `ZonedTime` to validate dates; low-level `julianDay` permits day-overflow normalization.
 
 ## Geometric versus apparent positions

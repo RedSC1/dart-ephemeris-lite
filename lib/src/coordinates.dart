@@ -210,7 +210,7 @@ NutationState iau2000bNutationState(double jdTT, {int? termCount}) {
     dpRate += r[6] / _century * s + psi * c * ar - r[7] * s * ar;
     deRate += r[9] / _century * c - eps * s * ar + r[10] * c * ar;
   }
-  final ob = meanObliquityIau2006State(jdTT);
+  final ob = _vondrakFrame(jdTT).obliquity;
   return NutationState(
     dpsi: (-0.000135 + dp * 1e-7) * arcsecToRad,
     deps: (0.000388 + de * 1e-7) * arcsecToRad,
@@ -273,7 +273,7 @@ final _bias = _multiply(
 }
 
 /// Vondrák 2011 precession including the same frame bias as the JS model.
-MatrixState vondrak2011PrecessionMatrixState(double jdTT) {
+({MatrixState state, ScalarState obliquity}) _vondrakFrame(double jdTT) {
   _finite(jdTT);
   final t = (jdTT - j2000) / _century;
   final e = _periodic(eclipticPeriodic, pa, qa, t),
@@ -298,11 +298,23 @@ MatrixState vondrak2011PrecessionMatrixState(double jdTT) {
   final cross = _crossState(pole, poleRate, ep, ed),
       xs = _normalize(cross.value, cross.rate);
   final ys = _crossState(pole, poleRate, xs.value, xs.rate);
-  return MatrixState(
-    _multiply([xs.value, ys.value, pole], _bias),
-    _multiply([xs.rate, ys.rate, poleRate], _bias),
+  var dot = 0.0, dotRate = 0.0;
+  for (var i = 0; i < 3; i++) {
+    dot += pole[i] * ep[i];
+    dotRate += pole[i] * ed[i] + poleRate[i] * ep[i];
+  }
+  final eps = math.acos(dot.clamp(-1.0, 1.0));
+  return (
+    state: MatrixState(
+      _multiply([xs.value, ys.value, pole], _bias),
+      _multiply([xs.rate, ys.rate, poleRate], _bias),
+    ),
+    obliquity: (value: eps, rate: -dotRate / math.sin(eps)),
   );
 }
+
+MatrixState vondrak2011PrecessionMatrixState(double jdTT) =>
+    _vondrakFrame(jdTT).state;
 
 /// 返回 Vondrák 2011 岁差矩阵；输入为 TT 儒略日。
 Matrix3 vondrak2011PrecessionMatrix(double jdTT) =>
@@ -326,8 +338,7 @@ List<double> icrfEquatorialToJ2000Ecliptic(List<double> v) {
 
 /// Fixed mean J2000 ecliptic to mean ecliptic/equinox of date, with rate.
 MatrixState meanEclipticOfDateMatrixState(double jdTT) {
-  final p = vondrak2011PrecessionMatrixState(jdTT),
-      ob = meanObliquityIau2006State(jdTT);
+  final frame = _vondrakFrame(jdTT), p = frame.state, ob = frame.obliquity;
   final rx = _rx(ob.value), rd = _rxRate(ob.value, ob.rate);
   return MatrixState(
     _multiply(_multiply(rx, p.matrix), _fixedInverse),
@@ -368,10 +379,8 @@ Matrix3 meanEclipticOfDateMatrix(double jdTT) {
   final length = math.sqrt(equinox.fold(0.0, (s, v) => s + v * v));
   final unit = equinox.map((v) => v / length).toList();
   final precession = _multiply([unit, _cross(pole, unit), pole], _bias);
-  return _freeze(
-    _multiply(
-      _multiply(_rx(meanObliquityIau2006(jdTT)), precession),
-      _fixedInverse,
-    ),
+  final eps = math.acos(
+    (pole[0] * e[0] + pole[1] * e[1] + pole[2] * e[2]).clamp(-1.0, 1.0),
   );
+  return _freeze(_multiply(_multiply(_rx(eps), precession), _fixedInverse));
 }
