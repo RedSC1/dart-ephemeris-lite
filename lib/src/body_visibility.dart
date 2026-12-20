@@ -9,6 +9,7 @@ import 'sky_math.dart';
 import 'solar_time.dart';
 import 'solar_visibility.dart';
 import 'time.dart';
+import 'moon_rise_brackets.dart';
 
 /// 通用升落的圆面、折射、地平线高度与视位置选项。
 ///
@@ -217,71 +218,102 @@ BodyRiseSetResult bodyRiseSetForDay(
     return geometric + refraction - options.horizonDegrees;
   }
 
-  final samples = List.generate(145, (i) {
-    final t = dayStartUT1 + i / 144;
-    return (time: t, value: altitude(t));
-  });
-  final extrema = <({double time, double value})>[];
-  for (var i = 1; i < 144; i++) {
-    final a = samples[i - 1], b = samples[i], c = samples[i + 1];
-    if ((b.value - a.value) * (c.value - b.value) >= 0) {
-      continue;
-    }
-    final sign = b.value > a.value ? 1 : -1;
-    var left = a.time, right = c.time;
-    for (var j = 0; j < 40 && right - left > 1e-8; j++) {
-      final x = left + (right - left) / 3, y = right - (right - left) / 3;
-      if (altitude(x) * sign < altitude(y) * sign) {
-        left = x;
-      } else {
-        right = y;
-      }
-    }
-    final t = (left + right) / 2;
-    extrema.add((time: t, value: altitude(t)));
-  }
-  final grid = [...samples, ...extrema]
-    ..sort((a, b) => a.time.compareTo(b.time));
-  final rises = <double>[], sets = <double>[];
-  for (var i = 0; i < grid.length - 1; i++) {
-    if (grid[i + 1].time - grid[i].time <= 1e-8) {
-      continue;
-    }
-    final roots = searchCrossings(
-      altitude,
-      grid[i].time,
-      grid[i + 1].time,
-      stepDays: 1 / 144,
-    );
-    for (final root in roots) {
-      if (altitude(root.time).abs() > 1e-4) {
+  ({List<double> rises, List<double> sets, AltitudeState state})
+  ordinaryDailyCrossings() {
+    final samples = List.generate(145, (i) {
+      final t = dayStartUT1 + i / 144;
+      return (time: t, value: altitude(t));
+    });
+    final extrema = <({double time, double value})>[];
+    for (var i = 1; i < 144; i++) {
+      final a = samples[i - 1], b = samples[i], c = samples[i + 1];
+      if ((b.value - a.value) * (c.value - b.value) >= 0) {
         continue;
       }
-      final list = altitude(root.time + 1e-5) > altitude(root.time - 1e-5)
-          ? rises
-          : sets;
-      if (list.isEmpty || root.time - list.last > 1e-7) {
-        list.add(root.time);
+      final sign = b.value > a.value ? 1 : -1;
+      var left = a.time, right = c.time;
+      for (var j = 0; j < 40 && right - left > 1e-8; j++) {
+        final x = left + (right - left) / 3, y = right - (right - left) / 3;
+        if (altitude(x) * sign < altitude(y) * sign) {
+          left = x;
+        } else {
+          right = y;
+        }
+      }
+      final t = (left + right) / 2;
+      extrema.add((time: t, value: altitude(t)));
+    }
+    final grid = [...samples, ...extrema]
+      ..sort((a, b) => a.time.compareTo(b.time));
+    final rises = <double>[], sets = <double>[];
+    for (var i = 0; i < grid.length - 1; i++) {
+      if (grid[i + 1].time - grid[i].time <= 1e-8) {
+        continue;
+      }
+      final roots = searchCrossings(
+        altitude,
+        grid[i].time,
+        grid[i + 1].time,
+        stepDays: 1 / 144,
+      );
+      for (final root in roots) {
+        if (altitude(root.time).abs() > 1e-4) {
+          continue;
+        }
+        final list = altitude(root.time + 1e-5) > altitude(root.time - 1e-5)
+            ? rises
+            : sets;
+        if (list.isEmpty || root.time - list.last > 1e-7) {
+          list.add(root.time);
+        }
       }
     }
+    final min = grid.map((p) => p.value).reduce(math.min),
+        max = grid.map((p) => p.value).reduce(math.max);
+    final state = rises.isNotEmpty || sets.isNotEmpty
+        ? AltitudeState.crosses
+        : extrema.any((p) => p.value.abs() < 1e-5)
+        ? AltitudeState.tangent
+        : min > 0
+        ? AltitudeState.alwaysAbove
+        : max < 0
+        ? AltitudeState.alwaysBelow
+        : AltitudeState.notFound;
+    return (rises: rises, sets: sets, state: state);
   }
+
+  final predicted = body == SkyBody.moon
+      ? tryDailyMoonCrossings(
+          dayStartUT1,
+          options.horizonDegrees,
+          sign,
+          observer,
+          options.refraction,
+          (t) {
+            final p = at(t);
+            return (
+              altitude: p.geometricAltitudeDeg / rad,
+              radius: math.asin(
+                (bodyDiscRadiusKm[body]! / auKm / p.distanceAu).clamp(-1, 1),
+              ),
+            );
+          },
+          altitude,
+        )
+      : null;
+  final (rises: rises, sets: sets, state: state) = predicted == null
+      ? ordinaryDailyCrossings()
+      : (
+          rises: predicted.rises,
+          sets: predicted.sets,
+          state: AltitudeState.crosses,
+        );
   final transits = searchCrossings(
     (t) => math.sin(at(t).hourAngleDeg / rad),
     dayStartUT1,
     end,
     stepDays: 1 / 24,
   );
-  final min = grid.map((p) => p.value).reduce(math.min),
-      max = grid.map((p) => p.value).reduce(math.max);
-  final state = rises.isNotEmpty || sets.isNotEmpty
-      ? AltitudeState.crosses
-      : extrema.any((p) => p.value.abs() < 1e-5)
-      ? AltitudeState.tangent
-      : min > 0
-      ? AltitudeState.alwaysAbove
-      : max < 0
-      ? AltitudeState.alwaysBelow
-      : AltitudeState.notFound;
   return BodyRiseSetResult._(
     body,
     dayStartUT1,

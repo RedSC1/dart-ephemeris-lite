@@ -40,17 +40,34 @@ was 77.8 ms in the remote maximum at lunation 94535. The summed Dart AOT
 pair/solver interval time across the parallel comparison fell from 889 s
 to 645 s (27.4%, excluding the common seed; not isolated wall time). The
 nine-node track is now enabled only for lunar eclipses. The cubic contact
-solver, solar eclipse code and daily rise/set code remain unchanged.
+solver and solar eclipse code remain unchanged.
 
-An experimental port of the native nine-point lunar altitude bracket fit
-tested 24 windows (six latitudes −65° to 80°, four dates, upper limb with
-refraction). Sixteen were admitted, eight declined, no count difference
-among admitted windows, and maximum time shift 0.000282 s after exact
-residual evaluation. Candidate bracket/root work took 166 ms, compared with
-1307 ms for 24 original API calls, but excluded transits, extrema and the
-declined full searches. This is a bracket-only observation, not an end-to-end
-speedup. The C++ native fast predictor does not admit semi-analytic sources;
-the existing lite full-day search remains in use pending broader validation.
+The native nine-point diurnal lunar bracket predictor is now adapted for
+lite's semi-analytic source. It checks the original 144-step daily grid
+brackets using actual altitudes and retains the existing root solver.
+High-latitude, grazing, day-boundary and unusual atmosphere cases, or
+unverified brackets, retain the ordinary scan. Solar and other-body
+rise/set and all transit solvers are unchanged.
+
+The complete public daily API (including both transits) was compared in
+3,450 windows over approximately −5900 to +9900, covering all three
+accuracy tiers and varied horizons, limbs, atmospheres and latitudes.
+Dart and JS each admitted 1,962 windows and retained the ordinary scan in
+1,488. All output times, event counts and altitude states matched exactly,
+with no errors. An additional 339 targeted grazing, tangent, polar and
+multiple-rise windows all retained the ordinary scan and matched exactly.
+
+| Complete 3,450-window comparison | Original | Nine-point |
+| --- | ---: | ---: |
+| Dart altitude evaluations | 1,296,503 | 796,232 |
+| Dart AOT summed evaluation time | 296.34 s | 179.53 s |
+| JS altitude evaluations | 1,296,498 | 796,221 |
+| JS summed evaluation time | 267.58 s | 163.39 s |
+
+The sums are per-window measured intervals from parallel comparisons,
+not isolated wall-clock benchmarks. The accepted subset used about one
+third of the original evaluation time. The validation samples the
+supported interval rather than enumerating every day and observer.
 
 No new numerical file backends or solar-system barycentric model have been
 added. The lightweight apparent-position chain is still heliocentric rather
