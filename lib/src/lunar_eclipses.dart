@@ -186,7 +186,7 @@ class _Geometry {
   double contact(int b) => dot(q, q) - radius(b) * radius(b);
 }
 
-_Geometry _at(double t) {
+List<List<double>> _exactPair(double t) {
   List<double> position(SkyBody body) => scale(
     apparentBodyPosition(
       body,
@@ -195,8 +195,12 @@ _Geometry _at(double t) {
     ).equatorialPositionAu,
     auKm,
   );
-  final moon = position(SkyBody.moon),
-      sun = position(SkyBody.sun),
+  return [position(SkyBody.moon), position(SkyBody.sun)];
+}
+
+_Geometry _geometry(List<List<double>> pair) {
+  final moon = pair[0],
+      sun = pair[1],
       sd = norm(sun),
       axis = scale(sun, -1 / sd),
       z = dot(moon, axis);
@@ -208,6 +212,58 @@ _Geometry _at(double t) {
     _re * 1.02 * .99834 - z * (_rs - _re) * 1.02 / sd,
     _re * 1.02 * .99834 + z * (_rs + _re) * 1.02 / sd,
   );
+}
+
+// Taiyin 1.4.0's lunar apparent-vector track: nine first-kind Chebyshev
+// nodes over ±12 hours around the existing full-moon seed. The maximum
+// refinement and five-sample cubic contact solver consume the same geometry.
+const _trackCount = 9, _trackHalfDays = .5;
+final _trackAngles = List.generate(
+  _trackCount,
+  (i) => math.pi * (i + .5) / _trackCount,
+);
+final _trackNodes = _trackAngles.map(math.cos).toList();
+final _trackWeights = List.generate(
+  _trackCount,
+  (n) => _trackAngles
+      .map((a) => (n == 0 ? 1 : 2) / _trackCount * math.cos(n * a))
+      .toList(),
+);
+
+List<List<double>> Function(double) _lunarTrack(double center) {
+  final samples = _trackNodes
+      .map((x) => _exactPair(center + _trackHalfDays * x))
+      .toList();
+  final coefficients = List.generate(
+    2,
+    (body) => List.generate(
+      3,
+      (axis) => List.generate(_trackCount, (n) {
+        var s = 0.0;
+        for (var k = 0; k < _trackCount; k++) {
+          s += samples[k][body][axis] * _trackWeights[n][k];
+        }
+        return s;
+      }),
+    ),
+  );
+  return (double t) {
+    final x = (t - center) / _trackHalfDays;
+    if (x.abs() > 1) return _exactPair(t);
+    return coefficients
+        .map(
+          (body) => body.map((c) {
+            var u = 0.0, v = 0.0;
+            for (var k = _trackCount - 1; k > 0; k--) {
+              final w = 2 * x * u - v + c[k];
+              v = u;
+              u = w;
+            }
+            return x * u - v + c[0];
+          }).toList(),
+        )
+        .toList();
+  };
 }
 
 List<double> _fit(List<double> values) {
@@ -270,11 +326,13 @@ LunarEclipse? _solve(int k) {
   var t = k.abs() <= 2500
       ? _seed(k)
       : lunarPhaseTimeAccurate((k + .5) * 2 * math.pi) - j2000;
+  final track = _lunarTrack(t);
+  _Geometry at(double date) => _geometry(track(date));
   const h = 60 / 86400;
   for (var i = 0; i < 4; i++) {
-    final a = _at(t - h),
-        g = _at(t),
-        b = _at(t + h),
+    final a = at(t - h),
+        g = at(t),
+        b = at(t + h),
         fm = dot(a.q, a.q),
         fc = dot(g.q, g.q),
         fp = dot(b.q, b.q),
@@ -290,14 +348,14 @@ LunarEclipse? _solve(int k) {
     t += offset;
     if (offset.abs() < .001 / 86400) break;
   }
-  final g = _at(t);
+  final g = at(t);
   if (g.rho > g.penumbra + _rm) return null;
   final kind = g.rho <= g.umbra - _rm
       ? LunarEclipseKind.total
       : g.rho <= g.umbra + _rm
       ? LunarEclipseKind.partial
       : LunarEclipseKind.penumbral;
-  final samples = [-.25, -.125, 0.0, .125, .25].map((x) => _at(t + x)).toList();
+  final samples = [-.25, -.125, 0.0, .125, .25].map((x) => at(t + x)).toList();
   final q = List.generate(3, (j) => _fit(samples.map((g) => g.q[j]).toList()));
   final contacts = <LunarEclipseContact, JulianTime?>{};
   for (var b = 0; b < 3; b++) {
@@ -328,7 +386,7 @@ LunarEclipse? _solve(int k) {
           continue;
         }
         answer = _bisect(
-          fun(left) * fun(right) > 0 ? (x) => _at(t + x).contact(b) : fun,
+          fun(left) * fun(right) > 0 ? (x) => at(t + x).contact(b) : fun,
           left,
           right,
         );

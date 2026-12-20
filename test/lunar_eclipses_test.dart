@@ -56,6 +56,28 @@ void main() {
     }
     expect(() => events.clear(), throwsUnsupportedError);
   });
+  test(
+    'nine-node track preserves the exhaustive remote worst-case lunations',
+    () {
+      JulianTime lunation(int k) =>
+          JulianTime.fromTT(2451545 + 4 + (k + .5) * 29.5306);
+      for (final (k, expected) in [
+        (-94945, -352216.23490105197),
+        (94535, 5243240.355529606),
+      ]) {
+        final eclipse = getLunarEclipseDetails(lunation(k))!;
+        expect(eclipse.kind, LunarEclipseKind.penumbral);
+        expect((eclipse.maximum.jdTT - expected).abs() * 86400, lessThan(.1));
+        expect(eclipse.contacts[LunarEclipseContact.penumbralBegin], isNotNull);
+        expect(eclipse.contacts[LunarEclipseContact.penumbralEnd], isNotNull);
+        expect(eclipse.contacts[LunarEclipseContact.partialBegin], isNull);
+        expect(eclipse.contacts[LunarEclipseContact.totalBegin], isNull);
+      }
+      for (final k in [-94944, 94534, 283, 284]) {
+        expect(getLunarEclipseDetails(lunation(k)), isNull);
+      }
+    },
+  );
   test('search is half open at the computed maximum', () {
     final e = getLunarEclipseDetails(date(2025, 3, 14))!;
     expect(

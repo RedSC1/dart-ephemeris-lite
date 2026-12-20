@@ -17,7 +17,7 @@ explicitly model-dependent (2.29 s difference, whereas the C++ mean-radius
 oracle agrees within 0.011 s). The existing PMO path-width known-discrepancy
 skip is unchanged.
 
-## Local experiments
+## Local experiments and lunar track validation
 
 On 68 global solar eclipses the existing five-node interpolation took a
 median 162 ms versus 204 ms for nine Chebyshev nodes over ±12 hours, using
@@ -30,8 +30,17 @@ eclipse refinement with the nine-node track (keeping the cubic contact solver)
 reduced median time from 123 to 98 ms, with no classification/contact change
 and a maximum shift of 0.081 ms. The corresponding JS experiment also improved
 320 distributed ancient/modern/future eclipse cases, but reached a 44.9 ms
-maximum shift at remote epochs. The test samples were already-detected events,
-not all candidate months. This promising alternative is not enabled yet.
+maximum shift at remote epochs. The subsequent exhaustive comparison of all
+197,896 supported full-moon seeds (lunations −98948 through 98947) tested
+155,327 no-eclipse candidates and 38,848 eclipses, with 3,721 months rejected
+by the unchanged filter. Both Dart and JS counted 11,302 total, 13,334 partial
+and 14,212 penumbral eclipses. There were no missed/extra eclipses,
+classification or contact-presence changes, or errors. Maximum Dart shift
+was 77.8 ms in the remote maximum at lunation 94535. The summed Dart AOT
+pair/solver interval time across the parallel comparison fell from 889 s
+to 645 s (27.4%, excluding the common seed; not isolated wall time). The
+nine-node track is now enabled only for lunar eclipses. The cubic contact
+solver, solar eclipse code and daily rise/set code remain unchanged.
 
 An experimental port of the native nine-point lunar altitude bracket fit
 tested 24 windows (six latitudes −65° to 80°, four dates, upper limb with
