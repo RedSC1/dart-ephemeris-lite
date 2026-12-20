@@ -696,24 +696,24 @@ if(s.year!=3000||s.month!=8||s.day!=22) {throw StateError('Reverse conversion 30
 }
 {
 final o=CalendarOptions(mode:CalendarMode.chinaAstronomical);
-final a=solarToLunar(const CalendarDate(year:9998,month:12,day:11),options:o);
-if(a.year != 9998 || a.historicalYear != 9998 || a.month != 11 || a.day != 1 || a.isLeap != false || a.monthDays != 29 || a.monthName.index != 0) {throw StateError('Lunar conversion 9998/12/11');}
+final a=solarToLunar(const CalendarDate(year:9998,month:12,day:13),options:o);
+if(a.year != 9998 || a.historicalYear != 9998 || a.month != 11 || a.day != 1 || a.isLeap != false || a.monthDays != 30 || a.monthName.index != 0) {throw StateError('Lunar conversion 9998/12/13');}
 final s=lunarToSolar(a,options:o);
-if(s.year!=9998||s.month!=12||s.day!=11) {throw StateError('Reverse conversion 9998/12/11');}
+if(s.year!=9998||s.month!=12||s.day!=13) {throw StateError('Reverse conversion 9998/12/13');}
 }
 {
 final o=CalendarOptions(mode:CalendarMode.chinaAstronomical);
-final a=solarToLunar(const CalendarDate(year:9999,month:5,day:7),options:o);
-if(a.year != 9999 || a.historicalYear != 9999 || a.month != 4 || a.day != 1 || a.isLeap != false || a.monthDays != 30 || a.monthName.index != 0) {throw StateError('Lunar conversion 9999/5/7');}
+final a=solarToLunar(const CalendarDate(year:9999,month:5,day:10),options:o);
+if(a.year != 9999 || a.historicalYear != 9999 || a.month != 4 || a.day != 1 || a.isLeap != false || a.monthDays != 29 || a.monthName.index != 0) {throw StateError('Lunar conversion 9999/5/10');}
 final s=lunarToSolar(a,options:o);
-if(s.year!=9999||s.month!=5||s.day!=7) {throw StateError('Reverse conversion 9999/5/7');}
+if(s.year!=9999||s.month!=5||s.day!=10) {throw StateError('Reverse conversion 9999/5/10');}
 }
 {
 final o=CalendarOptions(mode:CalendarMode.chinaAstronomical);
-final a=solarToLunar(const CalendarDate(year:9999,month:10,day:2),options:o);
-if(a.year != 9999 || a.historicalYear != 9999 || a.month != 9 || a.day != 1 || a.isLeap != false || a.monthDays != 29 || a.monthName.index != 0) {throw StateError('Lunar conversion 9999/10/2');}
+final a=solarToLunar(const CalendarDate(year:9999,month:10,day:4),options:o);
+if(a.year != 9999 || a.historicalYear != 9999 || a.month != 9 || a.day != 1 || a.isLeap != false || a.monthDays != 30 || a.monthName.index != 0) {throw StateError('Lunar conversion 9999/10/4');}
 final s=lunarToSolar(a,options:o);
-if(s.year!=9999||s.month!=10||s.day!=2) {throw StateError('Reverse conversion 9999/10/2');}
+if(s.year!=9999||s.month!=10||s.day!=4) {throw StateError('Reverse conversion 9999/10/4');}
 }
 print('Passed 102 cross-runtime lunar cases.');
 }

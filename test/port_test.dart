@@ -156,6 +156,15 @@ void main() {
     expect(ttToUtc(tt), closeTo(utc, 1e-12));
     expect(ut1ToUtc(ut1), closeTo(utc, 1e-12));
   });
+  test('TT to UTC uses the actual 1960 historical entry boundary', () {
+    final start = julianDay(year: 1960, month: 1, day: 1);
+    for (final seconds in [-60, -1, 0, 1, 10, 35, 36, 60]) {
+      final utc = start + seconds / secondsPerDay;
+      expect(ttToUtc(utcToTt(utc)), closeTo(utc, 5e-10));
+      expect(JulianTime.fromUTC(utc).jdUTC, closeTo(utc, 5e-10));
+      expect(ut1ToUtc(utcToUt1(utc)), closeTo(utc, 5e-10));
+    }
+  });
   test('ZonedTime converts directly between fixed offsets', () {
     final china = ZonedTime(
       year: 2025,

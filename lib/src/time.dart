@@ -330,17 +330,24 @@ double utcToTt(double jdUTC) {
   return jdUTC + (taiMinusUtc + _ttMinusTaiSeconds) / secondsPerDay;
 }
 
+final _utcHistoryStartTt = utcToTt(_utcHistoryStartJd);
+
 /// 将 TT 反算为民用 UTC；DateTime 本身不能表示闰秒标签 23:59:60。
 double ttToUtc(double jdTT) {
   if (!jdTT.isFinite) throw ArgumentError.value(jdTT, 'jdTT');
-  final historicalUt1 = ttToUt1(jdTT);
-  if (historicalUt1 < _utcHistoryStartJd) return historicalUt1;
-  var jdUTC =
-      jdTT - (_taiMinusUtcHistory.last[1] + _ttMinusTaiSeconds) / secondsPerDay;
+  if (jdTT < _utcHistoryStartTt) return ttToUt1(jdTT);
+  // Decide the history boundary in TT before estimating UTC using the latest
+  // leap-second offset, which is too large for the first seconds of 1960.
+  var jdUTC = math.max(
+    _utcHistoryStartJd,
+    jdTT - (_taiMinusUtcHistory.last[1] + _ttMinusTaiSeconds) / secondsPerDay,
+  );
   for (var i = 0; i < 3; i++) {
-    final taiMinusUtc = taiMinusUtcSeconds(jdUTC);
-    if (taiMinusUtc == null) return historicalUt1;
-    jdUTC = jdTT - (taiMinusUtc + _ttMinusTaiSeconds) / secondsPerDay;
+    final taiMinusUtc = taiMinusUtcSeconds(jdUTC)!;
+    jdUTC = math.max(
+      _utcHistoryStartJd,
+      jdTT - (taiMinusUtc + _ttMinusTaiSeconds) / secondsPerDay,
+    );
   }
   return jdUTC;
 }

@@ -179,6 +179,51 @@ void main() {
     },
   );
   test(
+    'fixed UTC offset and mean-solar meridian use different midnight scales',
+    () {
+      final time = ZonedTime(
+        year: 2100,
+        month: 1,
+        day: 2,
+        second: 10,
+        offsetMinutes: 480,
+      ).toJulianTime();
+      final midnight = ZonedTime(
+        year: 2100,
+        month: 1,
+        day: 2,
+        offsetMinutes: 480,
+      ).toJulianTime().jdUTC;
+      const date = CalendarDate(year: 2100, month: 1, day: 2);
+      const previous = CalendarDate(year: 2100, month: 1, day: 1);
+      for (final mode in CalendarMode.values) {
+        final fixed = CalendarOptions(mode: mode, utcOffsetMinutes: 480);
+        final meridian = CalendarOptions(
+          mode: mode,
+          utcOffsetMinutes: 480,
+          dayBoundaryMode: CalendarDayBoundaryMode.meanSolarMeridian,
+          meridianDeg: 120,
+        );
+        expect(
+          instantToLunar(time.jdUT1, options: fixed).toJson(),
+          solarToLunar(date, options: fixed).toJson(),
+        );
+        expect(
+          instantToLunar(time.jdUT1, options: meridian).toJson(),
+          solarToLunar(previous, options: meridian).toJson(),
+        );
+        for (final seconds in [-0.001, 0.0, 0.001]) {
+          final probe = JulianTime.fromUTC(midnight + seconds / secondsPerDay);
+          final expected = seconds < 0 ? previous : date;
+          expect(
+            instantToLunar(probe.jdUT1, options: fixed).toJson(),
+            solarToLunar(expected, options: fixed).toJson(),
+          );
+        }
+      }
+    },
+  );
+  test(
     'specific terms and previous/next exact boundary semantics match JS',
     () {
       for (final row in fixture['terms']) {

@@ -1,6 +1,7 @@
 // Port of js-ephemeris-lite/src/chinese-calendar.js. MPL-2.0.
 import 'dart:math' as math;
 import 'calendar_events.dart';
+import 'calendar_day.dart';
 import 'event_mid.dart';
 import 'historical_calendar.dart';
 import 'time.dart';
@@ -133,18 +134,30 @@ int _assigned(
   HistoricalEventKind kind,
   double estimate,
   double precise,
-  CalendarOptions o,
-) =>
+  CalendarOptions o, {
+  double? preciseUtc,
+}) =>
     (o.mode == CalendarMode.historical
         ? historicalEventCivilDay(kind, estimate)
         : null) ??
-    civilDayNumber(precise, o.structureOffset);
+    calendarBoundaryDay(
+      precise,
+      o.structureOffset,
+      o.structureMeanSolar,
+      jdUTC: preciseUtc,
+    );
 CalendarSolarTerm _term(int index, double near, CalendarOptions o) {
   final target = ((270 + 15 * index) * math.pi / 180) % _twoPi;
   final time = solveSolarLongitude(target, near, accuracy: o.eventAccuracy);
   return CalendarSolarTerm(
     time,
-    _assigned(HistoricalEventKind.solarTerm, time.jdUT1, time.jdUT1, o),
+    _assigned(
+      HistoricalEventKind.solarTerm,
+      time.jdUT1,
+      time.jdUT1,
+      o,
+      preciseUtc: time.jdUTC,
+    ),
     index,
     target,
   );
@@ -154,12 +167,22 @@ CalendarNewMoon _moon(double near, CalendarOptions o) {
   final time = solveNewMoon(near, accuracy: o.eventAccuracy);
   return CalendarNewMoon(
     time,
-    _assigned(HistoricalEventKind.newMoon, time.jdUT1, time.jdUT1, o),
+    _assigned(
+      HistoricalEventKind.newMoon,
+      time.jdUT1,
+      time.jdUT1,
+      o,
+      preciseUtc: time.jdUTC,
+    ),
   );
 }
 
 CalendarSolarTerm _winter(double jd, CalendarOptions o) {
-  final target = civilDayNumber(jd, o.structureOffset);
+  final target = calendarBoundaryDay(
+    jd,
+    o.structureOffset,
+    o.structureMeanSolar,
+  );
   var event = _term(0, ut1ToTt(jd), o);
   while (event.civilDayNumber > target) {
     event = _term(0, event.time.jdTT - _yearDays, o);
@@ -411,7 +434,7 @@ LunarCalendarDate solarToLunar(CalendarDate date, {CalendarOptions? options}) {
     throw RangeError('invalid solar date');
   }
   final year = calculateChineseCalendarYear(
-    target - o.structureOffset,
+    boundaryTimeToUt1(target - o.structureOffset, o.structureMeanSolar),
     options: o,
   );
   for (final m in year.months) {
@@ -438,7 +461,10 @@ LunarCalendarDate solarToLunar(CalendarDate date, {CalendarOptions? options}) {
 /// 将 UT1 儒略日代表的物理瞬间转换为所选历法的农历日期。
 LunarCalendarDate instantToLunar(double jdUT1, {CalendarOptions? options}) {
   final o = options ?? CalendarOptions();
-  return solarToLunar(_date(civilDayNumber(jdUT1, o.localOffset)), options: o);
+  return solarToLunar(
+    _date(calendarBoundaryDay(jdUT1, o.localOffset, o.localMeanSolar)),
+    options: o,
+  );
 }
 
 Iterable<LunarMonth> _lunarYearMonths(int year, CalendarOptions o) sync* {
@@ -446,7 +472,10 @@ Iterable<LunarMonth> _lunarYearMonths(int year, CalendarOptions o) sync* {
     final anchor =
         julianDay(year: year + offset, month: 6, day: 1, hour: 12) -
         o.structureOffset;
-    final window = calculateChineseCalendarYear(anchor, options: o);
+    final window = calculateChineseCalendarYear(
+      boundaryTimeToUt1(anchor, o.structureMeanSolar),
+      options: o,
+    );
     for (final m in window.months) {
       if (m.firstCivilDayNumber >= window.secondWinterSolsticeDayNumber) {
         break;
@@ -535,7 +564,13 @@ CalendarSolarTerm findSolarTerm(
     );
     final candidate = CalendarSolarTerm(
       time,
-      _assigned(HistoricalEventKind.solarTerm, time.jdUT1, time.jdUT1, o),
+      _assigned(
+        HistoricalEventKind.solarTerm,
+        time.jdUT1,
+        time.jdUT1,
+        o,
+        preciseUtc: time.jdUTC,
+      ),
       (id + 1) % 24,
       target,
     );

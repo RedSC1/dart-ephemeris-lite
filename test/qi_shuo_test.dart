@@ -4,6 +4,45 @@ import 'package:ephemeris_lite/ephemeris_lite.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test('qi-shuo fixed civil and mean-solar midnights are distinct', () {
+    final fixed = CalendarOptions(
+      mode: CalendarMode.localAstronomical,
+      utcOffsetMinutes: 480,
+    );
+    final meridian = CalendarOptions(
+      mode: CalendarMode.localAstronomical,
+      utcOffsetMinutes: 480,
+      dayBoundaryMode: CalendarDayBoundaryMode.meanSolarMeridian,
+      meridianDeg: 120,
+    );
+    final event = getQiShuoYear(
+      2500,
+      options: fixed,
+    ).events.firstWhere((e) => e.name == '雨水');
+    final solarEvent = getQiShuoYear(
+      2500,
+      options: meridian,
+    ).events.firstWhere((e) => e.name == '雨水');
+    expect(event.time.jdTT, closeTo(solarEvent.time.jdTT, 1e-9));
+    expect(
+      event.localDate.toJson(),
+      const CalendarDate(year: 2500, month: 2, day: 19).toJson(),
+    );
+    expect(event.assignedDate.toJson(), event.localDate.toJson());
+    expect(solarEvent.localDate.toJson(), event.localDate.toJson());
+    expect(
+      solarEvent.assignedDate.toJson(),
+      const CalendarDate(year: 2500, month: 2, day: 18).toJson(),
+    );
+    final window = calculateChineseCalendarYear(
+      event.time.jdUT1,
+      options: fixed,
+    );
+    final term = window.solarTerms.firstWhere(
+      (e) => (e.time.jdTT - event.time.jdTT).abs() < 1e-7,
+    );
+    expect(term.civilDayNumber, event.assignedCivilDayNumber);
+  });
   test(
     'annual events, historical assignment and all three accuracies match JS',
     () {

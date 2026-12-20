@@ -38,7 +38,7 @@ void main() {
 
 ## Choose a time scale first
 
-Represent a fixed-offset civil time with `ZonedTime`, then convert to `JulianTime`. Geometric/apparent positions and general sky-event searches use `jdTT`. Instant-to-calendar conversion, horizontal coordinates and day boundaries use `jdUT1`. Do not interchange bare numbers.
+Represent a fixed-offset civil time with `ZonedTime`, then convert to `JulianTime`. Geometric/apparent positions and general sky-event searches use `jdTT`. Instant-to-calendar conversion and horizontal coordinates accept `jdUT1`; fixed clock boundaries use UTC plus the clock offset internally, while mean-solar-meridian boundaries use UT1 plus the longitude offset. Historical calendar assignments are unchanged. Do not interchange bare numbers.
 
 An existing `ZonedTime` can be displayed directly in another fixed offset with
 `clock.toZonedTime(480)` or `clock.toUtc()`. Both preserve the physical instant;

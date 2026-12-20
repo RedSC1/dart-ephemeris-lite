@@ -1,6 +1,7 @@
 // Port of js-ephemeris-lite/src/qi-shuo.js. MPL-2.0.
 import 'dart:math' as math;
 import 'calendar_events.dart';
+import 'calendar_day.dart';
 import 'event_mid.dart';
 import 'historical_calendar.dart';
 import 'time.dart';
@@ -160,7 +161,12 @@ QiShuoYear getQiShuoYear(
     int? pentadIndex,
     HistoricalEventKind? historicalKind,
   }) {
-    var assigned = civilDayNumber(time.jdUT1, opts.structureOffset);
+    var assigned = calendarBoundaryDay(
+      time.jdUT1,
+      opts.structureOffset,
+      opts.structureMeanSolar,
+      jdUTC: time.jdUTC,
+    );
     var source = opts.mode == CalendarMode.localAstronomical
         ? CalendarAssignmentSource.localAstronomical
         : CalendarAssignmentSource.chinaAstronomical;
@@ -181,9 +187,11 @@ QiShuoYear getQiShuoYear(
         targetAngle: target,
         time: time,
         localTime: time.toZonedTime(opts.utcOffsetMinutes.toInt()),
-        localCivilDayNumber: civilDayNumber(
+        localCivilDayNumber: calendarBoundaryDay(
           time.jdUT1,
           opts.utcOffsetMinutes / 1440,
+          false,
+          jdUTC: time.jdUTC,
         ),
         assignedCivilDayNumber: assigned,
         assignmentSource: source,
