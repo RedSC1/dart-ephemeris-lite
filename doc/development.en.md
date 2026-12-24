@@ -49,7 +49,7 @@ dart test
 dart analyze
 ```
 
-Commit generated tables, fixtures and provenance together. `tool/upstream.json` records the source; the published copy is `doc/upstream.json`. Constants use round-trippable decimal doubles. Do not round frequencies, refit coefficients or reorder prefixes during a port; preserve Earth's tier-specific budgets. The split-table importer must remain enabled.
+Commit generated tables, fixtures and provenance together. `tool/upstream.json` records the source; the published copy is `doc/upstream.json`. Import packed streams, literal exceptions and lunar phase dependencies without requantization. Tables decode lazily by body. Run `dart test -p vm,node test/series_codec_test.dart` to verify decoded binary64 fingerprints. Do not round frequencies, refit coefficients or reorder prefixes during a port; preserve Earth's tier-specific budgets. The split-table importer must remain enabled.
 
 Fixtures use fixed seeds; tests do not require network access. Dart outputs are not used as JS expected values. Basic cross-language tolerances are 1e-11 AU and AU/day for planets, 1e-6 km and km/day for the Moon. These are implementation tolerances, not errors against observations or DE441.
 
@@ -63,7 +63,7 @@ The following counts describe recorded fixture sets, not a claim about the curre
 | --- | --- |
 | Coordinates/Pluto | 65 coordinate epochs over −6000…10000, matrix derivatives/orthogonality; Pluto near/far boundaries at 1590/1600/2200/2210 and blend midpoints |
 | Apparent/roots/clocks | All bodies, three frames/tiers and correction switches; wrapped and unwrapped roots, safeguarded solver, longitude endpoints, historical clocks and round trips; 45 root checks also executed as compiled JS |
-| Historical profiles | All 85,485 profile event indexes checked on VM and compiled JS, with exact integer agreement; explicit 32-bit bitset arithmetic |
+| Historical profiles | All 85,485 profile event indexes checked on VM and compiled JS, with exact integer agreement; three ternary day corrections per character, low trit first |
 | Annual tables | 10 year/option sets, 598 events; reforms, phases, pentads, negative offsets, meridians; 2 ms event-time tolerance, exact dates/classification |
 | Lunar calendar | 38 windows over −6000…9999, 846 dates, 33 instant conversions, 72 named-term and 24 adjacent-term queries; 102 reverse-lookup cases on compiled JS |
 | Ganzhi/eras | 426 pillars, 76 clock normalizations, 6 solar-clock boundary cases; 173 era queries include a known throwing case; compiled JS checks 33 pillars, 76 clocks and 14 eras |

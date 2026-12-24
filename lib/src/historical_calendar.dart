@@ -66,32 +66,6 @@ int civilDayNumber(double jdUT1, [double dayOffset = 480 / 1440]) {
   return (jdUT1 + dayOffset + 0.5).floor();
 }
 
-bool _bit(List<int> words, int index) =>
-    ((words[index >> 5] >> (index & 31)) & 1) != 0;
-int _popcount(int word) {
-  // Avoid JS signed 32-bit multiplication differences in Dart-to-JS builds.
-  var value = word, count = 0;
-  while (value != 0) {
-    value = (value & (value - 1)).toUnsigned(32);
-    count++;
-  }
-  return count;
-}
-
-int _rank(List<int> words, List<int> prefixes, int index) {
-  final block = index ~/ historicalRankBlockEvents;
-  final wordIndex = index >> 5;
-  var rank = prefixes[block];
-  for (var i = block * (historicalRankBlockEvents ~/ 32); i < wordIndex; i++) {
-    rank += _popcount(words[i]);
-  }
-  final remainder = index & 31;
-  if (remainder != 0) {
-    rank += _popcount(words[wordIndex] & ((1 << remainder) - 1));
-  }
-  return rank;
-}
-
 int _linear(List<int> segment, int index, [int phase = 0]) {
   final ticks = segment[2] + segment[3] * (index - segment[0]) + phase;
   return ((ticks + historicalCivilDayScale / 2) / historicalCivilDayScale)
@@ -122,10 +96,8 @@ int? historicalEventCivilDay(HistoricalEventKind kind, double estimateJdUT1) {
   final phase = profile.phaseTicks.isEmpty
       ? 0
       : profile.phaseTicks[local % profile.phaseTicks.length];
-  var day = _linear(profile.tail, index, phase);
-  if (_bit(profile.residualMask, local)) {
-    final rank = _rank(profile.residualMask, profile.residualRank, local);
-    day += _bit(profile.residualSigns, rank) ? 1 : -1;
-  }
-  return day;
+  // Each printable character stores three corrections, least significant first.
+  final code = profile.corrections.codeUnitAt(local ~/ 3) - 40;
+  final correction = (code ~/ const [1, 3, 9][local % 3]) % 3 - 1;
+  return _linear(profile.tail, index, phase) + correction;
 }

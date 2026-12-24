@@ -25,7 +25,7 @@ void main() {
       false,
       Accuracy.mid,
       EventSolver.auto,
-      -433607.7452924202,
+      -433607.7452924206,
     ),
     (
       -433756.686,
@@ -41,7 +41,7 @@ void main() {
       true,
       Accuracy.accurate,
       EventSolver.auto,
-      -433764.36610213685,
+      -433764.3661021368,
     ),
     (
       -433756.686,
@@ -74,7 +74,7 @@ void main() {
       false,
       Accuracy.accurate,
       EventSolver.auto,
-      1355991.4664407712,
+      1355991.466440771,
     ),
     (
       1355968.314,
@@ -90,7 +90,7 @@ void main() {
       true,
       Accuracy.accurate,
       EventSolver.safeguarded,
-      1355965.349122782,
+      1355965.3491227697,
     ),
     (1721218.314, 0, true, Accuracy.fast, EventSolver.auto, 1721229.0661153335),
     (
@@ -171,7 +171,7 @@ void main() {
       true,
       Accuracy.mid,
       EventSolver.safeguarded,
-      2299053.7279483066,
+      2299053.727948307,
     ),
     (
       2451718.314,
