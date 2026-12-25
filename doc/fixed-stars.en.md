@@ -2,6 +2,25 @@
 
 [中文](fixed-stars.md) | [English](fixed-stars.en.md) · [Documentation](README.en.md)
 
+## Lossless transport
+
+Raw TSC1 loading is unchanged. The optional bright-v5 asset is also available as
+`star-catalog-lite/catalog.tsp1.gz` from the JS package. No data or runtime
+dependency is added to Dart. In this repository, run
+`dart run tool/pack_stars.dart test/fixtures/stars.tsc1 stars.tsp1.gz`
+to generate the same payload with a byte-for-byte round-trip check.
+
+```dart
+// dart:io, dart:typed_data and package:ephemeris_lite/ephemeris_lite.dart
+final file = File('stars.tsp1.gz').readAsBytesSync();
+final catalog = parseTsc1Catalog(Uint8List.fromList(gzip.decode(file)));
+```
+
+On the web, serve with `Content-Encoding: gzip` and pass the already decoded
+response bytes to `parseTsc1Catalog`. To recover raw TSC1 bytes, pass the
+gunzipped TSP1 payload to `unpackLiteStarCatalogBytes`. This transport is
+specific to bright-v5; invalid data or a checksum mismatch throws `FormatException`.
+
 ## Runnable examples
 
 [fixed_stars.dart](https://github.com/RedSC1/dart-ephemeris-lite/blob/main/example/fixed_stars.dart)

@@ -7,6 +7,8 @@ import 'coordinates.dart';
 import 'sun_moon_ephemeris.dart';
 import 'sky_math.dart';
 
+part 'packed_stars.dart';
+
 const tsc1Version = 1;
 const tsc1HeaderSize = 132;
 const tsc1StarRecordSize = 92;
@@ -289,10 +291,13 @@ int _compare(List<int> a, List<int> b) {
   return a.length - b.length;
 }
 
-/// 解析外部提供的 TSC1 字节数据，支持完整表与 lite 表。
+/// 解析完整或 lite TSC1，也接受已解开 gzip 的 bright-v5 TSP1。
 ///
 /// 不进行网络或文件读取；目录的天体和别名集合由输入数据决定。
-Tsc1Catalog parseTsc1Catalog(Uint8List bytes) => Tsc1Catalog(bytes);
+Tsc1Catalog parseTsc1Catalog(Uint8List bytes) =>
+    bytes.length >= 4 && ByteData.sublistView(bytes).getUint32(0) == 0x54535031
+    ? Tsc1Catalog(unpackLiteStarCatalogBytes(bytes))
+    : Tsc1Catalog(bytes);
 Tsc1StarRecord _resolve(Tsc1Catalog c, Object star) => switch (star) {
   int i => c.getStar(i),
   String s => c.find(s) ?? (throw RangeError('Star not present: $s')),
