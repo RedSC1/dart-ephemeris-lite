@@ -15,5 +15,5 @@ import 'uranus_series.dart';
 export 'uranus_series.dart';
 import 'neptune_series.dart';
 export 'neptune_series.dart';
-const planetSeries = <String,List<List<List<double>>>>{'mercury':mercurySeries,'venus':venusSeries,'earth':earthSeries,'mars':marsSeries,'jupiter':jupiterSeries,'saturn':saturnSeries,'uranus':uranusSeries,'neptune':neptuneSeries};
+final planetSeries = <String,List<List<List<double>>>>{'mercury':mercurySeries,'venus':venusSeries,'earth':earthSeries,'mars':marsSeries,'jupiter':jupiterSeries,'saturn':saturnSeries,'uranus':uranusSeries,'neptune':neptuneSeries};
 const planetPrefixes = <String,Map<String,List<List<int>?>>>{'mercury':mercuryPrefixes,'venus':venusPrefixes,'earth':earthPrefixes,'mars':marsPrefixes,'jupiter':jupiterPrefixes,'saturn':saturnPrefixes,'uranus':uranusPrefixes,'neptune':neptunePrefixes};

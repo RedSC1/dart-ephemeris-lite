@@ -16,14 +16,17 @@ CartesianState planetHeliocentricState(
   Planet planet,
   double jdTT, {
   Accuracy accuracy = Accuracy.accurate,
-}) => planet == Planet.pluto
-    ? _pluto(jdTT, accuracy)
-    : evaluatePlanetSeries(
-        planetSeries[planet.name]!,
-        planetPrefixes[planet.name]!,
-        jdTT,
-        accuracy,
-      );
+}) => switch (planet) {
+  Planet.mercury => mercuryHeliocentricState(jdTT, accuracy: accuracy),
+  Planet.venus => venusHeliocentricState(jdTT, accuracy: accuracy),
+  Planet.earth => earthState(jdTT, accuracy: accuracy),
+  Planet.mars => marsHeliocentricState(jdTT, accuracy: accuracy),
+  Planet.jupiter => jupiterHeliocentricState(jdTT, accuracy: accuracy),
+  Planet.saturn => saturnHeliocentricState(jdTT, accuracy: accuracy),
+  Planet.uranus => uranusHeliocentricState(jdTT, accuracy: accuracy),
+  Planet.neptune => neptuneHeliocentricState(jdTT, accuracy: accuracy),
+  Planet.pluto => plutoHeliocentricState(jdTT, accuracy: accuracy),
+};
 
 /// 返回 [planetHeliocentricState] 的三维位置，单位 AU。
 List<double> planetHeliocentricPosition(
@@ -152,7 +155,7 @@ CartesianState _plutoFar(double jd) {
 CartesianState mercuryHeliocentricState(
   double jdTT, {
   Accuracy accuracy = Accuracy.accurate,
-}) => planetHeliocentricState(Planet.mercury, jdTT, accuracy: accuracy);
+}) => evaluatePlanetSeries(mercurySeries, mercuryPrefixes, jdTT, accuracy);
 List<double> mercuryHeliocentricPosition(
   double jdTT, {
   Accuracy accuracy = Accuracy.accurate,
@@ -160,7 +163,7 @@ List<double> mercuryHeliocentricPosition(
 CartesianState venusHeliocentricState(
   double jdTT, {
   Accuracy accuracy = Accuracy.accurate,
-}) => planetHeliocentricState(Planet.venus, jdTT, accuracy: accuracy);
+}) => evaluatePlanetSeries(venusSeries, venusPrefixes, jdTT, accuracy);
 List<double> venusHeliocentricPosition(
   double jdTT, {
   Accuracy accuracy = Accuracy.accurate,
@@ -168,7 +171,7 @@ List<double> venusHeliocentricPosition(
 CartesianState marsHeliocentricState(
   double jdTT, {
   Accuracy accuracy = Accuracy.accurate,
-}) => planetHeliocentricState(Planet.mars, jdTT, accuracy: accuracy);
+}) => evaluatePlanetSeries(marsSeries, marsPrefixes, jdTT, accuracy);
 List<double> marsHeliocentricPosition(
   double jdTT, {
   Accuracy accuracy = Accuracy.accurate,
@@ -176,7 +179,7 @@ List<double> marsHeliocentricPosition(
 CartesianState jupiterHeliocentricState(
   double jdTT, {
   Accuracy accuracy = Accuracy.accurate,
-}) => planetHeliocentricState(Planet.jupiter, jdTT, accuracy: accuracy);
+}) => evaluatePlanetSeries(jupiterSeries, jupiterPrefixes, jdTT, accuracy);
 List<double> jupiterHeliocentricPosition(
   double jdTT, {
   Accuracy accuracy = Accuracy.accurate,
@@ -184,7 +187,7 @@ List<double> jupiterHeliocentricPosition(
 CartesianState saturnHeliocentricState(
   double jdTT, {
   Accuracy accuracy = Accuracy.accurate,
-}) => planetHeliocentricState(Planet.saturn, jdTT, accuracy: accuracy);
+}) => evaluatePlanetSeries(saturnSeries, saturnPrefixes, jdTT, accuracy);
 List<double> saturnHeliocentricPosition(
   double jdTT, {
   Accuracy accuracy = Accuracy.accurate,
@@ -192,7 +195,7 @@ List<double> saturnHeliocentricPosition(
 CartesianState uranusHeliocentricState(
   double jdTT, {
   Accuracy accuracy = Accuracy.accurate,
-}) => planetHeliocentricState(Planet.uranus, jdTT, accuracy: accuracy);
+}) => evaluatePlanetSeries(uranusSeries, uranusPrefixes, jdTT, accuracy);
 List<double> uranusHeliocentricPosition(
   double jdTT, {
   Accuracy accuracy = Accuracy.accurate,
@@ -200,7 +203,7 @@ List<double> uranusHeliocentricPosition(
 CartesianState neptuneHeliocentricState(
   double jdTT, {
   Accuracy accuracy = Accuracy.accurate,
-}) => planetHeliocentricState(Planet.neptune, jdTT, accuracy: accuracy);
+}) => evaluatePlanetSeries(neptuneSeries, neptunePrefixes, jdTT, accuracy);
 List<double> neptuneHeliocentricPosition(
   double jdTT, {
   Accuracy accuracy = Accuracy.accurate,
@@ -208,7 +211,7 @@ List<double> neptuneHeliocentricPosition(
 CartesianState plutoHeliocentricState(
   double jdTT, {
   Accuracy accuracy = Accuracy.accurate,
-}) => planetHeliocentricState(Planet.pluto, jdTT, accuracy: accuracy);
+}) => _pluto(jdTT, accuracy);
 List<double> plutoHeliocentricPosition(
   double jdTT, {
   Accuracy accuracy = Accuracy.accurate,

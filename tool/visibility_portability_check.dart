@@ -205,7 +205,7 @@ void main() {
       options: BodyVisibilityOptions(
         limb: DiscLimb.center,
         refraction: false,
-        horizonDegrees: 82.13378783028817,
+        horizonDegrees: 82.13378783028794,
         apparent: ApparentOptions(accuracy: Accuracy.accurate),
       ),
     );
