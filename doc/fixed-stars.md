@@ -2,6 +2,24 @@
 
 [中文](fixed-stars.md) | [English](fixed-stars.en.md) · [文档首页](README.md)
 
+## 无损传输
+
+原始 TSC1 的加载方法不变。可选的 bright-v5 亮星表也可使用 JS
+`star-catalog-lite/catalog.tsp1.gz`。Dart 不内置星表，也不增加运行时依赖。
+在源码仓库中运行 `dart run tool/pack_stars.dart test/fixtures/stars.tsc1 stars.tsp1.gz`
+可生成相同的 TSP1 内容。生成器会检查逐字节还原结果。
+
+```dart
+// dart:io、dart:typed_data 和 package:ephemeris_lite/ephemeris_lite.dart
+final file = File('stars.tsp1.gz').readAsBytesSync();
+final catalog = parseTsc1Catalog(Uint8List.fromList(gzip.decode(file)));
+```
+
+Web 可使用 HTTP 的 `Content-Encoding: gzip`，将浏览器已解压的响应字节直接传给
+`parseTsc1Catalog`。如需保存原始 TSC1，调用 `unpackLiteStarCatalogBytes`
+并传入解开 gzip 后的 TSP1。TSP1 仅支持 bright-v5 布局，损坏或校验失败会抛出
+`FormatException`。
+
 ## 可运行示例
 
 [fixed_stars.dart](https://github.com/RedSC1/dart-ephemeris-lite/blob/main/example/fixed_stars.dart)
