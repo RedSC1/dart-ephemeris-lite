@@ -15,7 +15,9 @@ selected compact coefficients are calibrated against DE441. See the
 third-party notices for historical-calendar sources, data provenance, licenses,
 and limitations.
 
-Current stable version: `1.3.1`. This package is the astronomy and calendar
+**1.4.0** — Compact series decode on demand at the same three accuracy tiers. External catalogs accept gunzipped TSP1 as well as raw TSC1.
+
+This package is the astronomy and calendar
 core. Complete BaZi and Ziwei chart systems belong to separate packages. Star
 catalog data is loaded by applications and is not bundled in the core package.
 
@@ -23,7 +25,7 @@ catalog data is loaded by applications and is not bundled in the core package.
 
 ```yaml
 dependencies:
-  ephemeris_lite: ^1.3.1
+  ephemeris_lite: ^1.4.0
 ```
 
 Run `dart pub get`, or `flutter pub get` in a Flutter project.
