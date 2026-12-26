@@ -1,45 +1,63 @@
-name: Dart port tests
+name: Dart CI
+
 on:
+  pull_request:
   push:
-    tags:
-      - "v*"
+    tags: ['v*']
+
 permissions:
   contents: read
+
 jobs:
   test:
+    name: ${{ github.event_name == 'pull_request' && 'PR checks' || 'Tag checks' }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: dart-lang/setup-dart@v1
-      - run: dart pub get
+      - name: Resolve dependencies
+        run: |
+          test ! -e pubspec_overrides.yaml
+          dart pub get
       - run: dart format --output=none --set-exit-if-changed lib/src/*.dart lib/ephemeris_lite.dart test example tool/portability_check.dart tool/lunar_check.dart tool/calendar_portability_check.dart tool/visibility_portability_check.dart tool/sky_event_portability_check.dart tool/orbital_portability_check.dart tool/lunar_eclipse_portability_check.dart tool/remaining_portability_check.dart tool/api_surface_check.dart tool/test_regression_portability_check.dart tool/hijri_portability_check.dart
       - run: dart analyze
       - run: dart test
-      - run: dart compile js example/main.dart -o /tmp/ephemeris-demo.js
-      - run: node /tmp/ephemeris-demo.js
-      - run: dart compile js tool/portability_check.dart -o /tmp/ephemeris-check.js
-      - run: node /tmp/ephemeris-check.js
-      - run: dart compile js tool/historical_check.dart -o /tmp/historical-check.js
-      - run: node /tmp/historical-check.js
-      - run: dart compile js tool/lunar_check.dart -o /tmp/lunar-check.js
-      - run: node /tmp/lunar-check.js
-      - run: dart compile js tool/calendar_portability_check.dart -o /tmp/calendar-portability.js
-      - run: node /tmp/calendar-portability.js
-      - run: dart compile js tool/visibility_portability_check.dart -o /tmp/visibility-portability.js
-      - run: node /tmp/visibility-portability.js
-      - run: dart compile js tool/sky_event_portability_check.dart -o /tmp/sky-event-portability.js
-      - run: node /tmp/sky-event-portability.js
-      - run: dart compile js tool/orbital_portability_check.dart -o /tmp/orbital-portability.js
-      - run: node /tmp/orbital-portability.js
-      - run: dart compile js tool/lunar_eclipse_portability_check.dart -o /tmp/lunar-eclipse-portability.js
-      - run: node /tmp/lunar-eclipse-portability.js
-      - run: dart run tool/api_surface_check.dart
-      - run: dart compile js tool/remaining_portability_check.dart -o /tmp/remaining-portability.js
-      - run: node /tmp/remaining-portability.js
-      - run: dart run example/eclipses.dart
-      - run: dart run example/fixed_stars.dart test/fixtures/stars.tsc1
-      - run: dart compile js tool/test_regression_portability_check.dart -o /tmp/migrated-regressions.js
-      - run: node /tmp/migrated-regressions.js
-      - run: dart compile js tool/hijri_portability_check.dart -o /tmp/hijri-check.js
-      - run: node /tmp/hijri-check.js
-      - run: dart run example/hijri_calendar.dart
+
+      - name: Check Web compatibility and examples
+        if: github.event_name == 'push'
+        run: |
+          dart compile js example/main.dart -o /tmp/ephemeris-demo.js
+          node /tmp/ephemeris-demo.js
+          dart compile js tool/portability_check.dart -o /tmp/ephemeris-check.js
+          node /tmp/ephemeris-check.js
+          dart compile js tool/historical_check.dart -o /tmp/historical-check.js
+          node /tmp/historical-check.js
+          dart compile js tool/lunar_check.dart -o /tmp/lunar-check.js
+          node /tmp/lunar-check.js
+          dart compile js tool/calendar_portability_check.dart -o /tmp/calendar-portability.js
+          node /tmp/calendar-portability.js
+          dart compile js tool/visibility_portability_check.dart -o /tmp/visibility-portability.js
+          node /tmp/visibility-portability.js
+          dart compile js tool/sky_event_portability_check.dart -o /tmp/sky-event-portability.js
+          node /tmp/sky-event-portability.js
+          dart compile js tool/orbital_portability_check.dart -o /tmp/orbital-portability.js
+          node /tmp/orbital-portability.js
+          dart compile js tool/lunar_eclipse_portability_check.dart -o /tmp/lunar-eclipse-portability.js
+          node /tmp/lunar-eclipse-portability.js
+          dart run tool/api_surface_check.dart
+          dart compile js tool/remaining_portability_check.dart -o /tmp/remaining-portability.js
+          node /tmp/remaining-portability.js
+          dart run example/eclipses.dart
+          dart run example/fixed_stars.dart test/fixtures/stars.tsc1
+          dart compile js tool/test_regression_portability_check.dart -o /tmp/migrated-regressions.js
+          node /tmp/migrated-regressions.js
+          dart compile js tool/hijri_portability_check.dart -o /tmp/hijri-check.js
+          node /tmp/hijri-check.js
+          dart run example/hijri_calendar.dart
+      - name: Validate release package
+        if: github.event_name == 'push'
+        run: |
+          test "$GITHUB_REF_NAME" = "v$(awk '$1 == "version:" {print $2}' pubspec.yaml)"
+          dart pub publish --dry-run
