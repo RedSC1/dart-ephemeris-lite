@@ -3,6 +3,35 @@ import 'package:ephemeris_lite/ephemeris_lite.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test(
+    '2016 positive leap second belongs to Dec 31 UTC and Jan 1 in Beijing',
+    () {
+      final midnight = utcToTt(2457754.5);
+      final beijing = utcToTt(2457754.5 - 8 / 24);
+      void check(double tt, double offset, int expected) {
+        final opts = CalendarOptions(
+          mode: CalendarMode.localAstronomical,
+          utcOffsetMinutes: offset,
+        );
+        final time = JulianTime.fromTT(tt);
+        final date = instantToLunar(time.jdUT1, options: opts);
+        expect([date.year, date.month, date.day], [2016, 12, expected]);
+        expect(
+          calendarBoundaryDay(time.jdUT1, offset / 1440, false, jdTT: tt),
+          expected == 3 ? 2457754 : 2457755,
+        );
+      }
+
+      // The final second before UTC midnight is 23:59:60.
+      for (final seconds in [-1.5, -1.0, -0.5, -0.001, 0.0, 0.5]) {
+        check(midnight + seconds / 86400, 0, seconds < 0 ? 3 : 4);
+        check(midnight + seconds / 86400, 480, 4);
+      }
+      check(beijing - 0.5 / 86400, 480, 3);
+      check(beijing, 480, 4);
+    },
+  );
+
   test('the calendar cutoff never changes UTC or reverses an existing day', () {
     const cut = 2792279.705217725;
     for (final u in [cut - 1 / 86400, cut + 1 / 86400, 4000000.0]) {
@@ -29,9 +58,10 @@ void main() {
     final year = calculateChineseCalendarYear(2792451, options: opts);
     final m = year.months.firstWhere((x) => x.firstCivilDayNumber == 2792451);
     expect((m.newMoon.jdUTC + 8 / 24 + 0.5).floor(), 2792452);
-    final event = getQiShuoYear(2933, options: opts).events.firstWhere(
-      (e) => e.assignedCivilDayNumber == 2792451,
-    );
+    final event = getQiShuoYear(
+      2933,
+      options: opts,
+    ).events.firstWhere((e) => e.assignedCivilDayNumber == 2792451);
     expect(event.localCivilDayNumber, 2792452);
     const midnight = 2792451 - 0.5 - 8 / 24;
     final prev = instantToLunar(midnight - 1 / 86400, options: opts);

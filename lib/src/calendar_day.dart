@@ -24,12 +24,17 @@ int calendarBoundaryDay(
   double jdUT1,
   double offset,
   bool meanSolar, {
-  double? jdUTC,
+  double? jdTT,
 }) {
-  final utDay = civilDayNumber(jdUT1, offset);
-  if (meanSolar) return utDay;
-  final day = civilDayNumber(jdUTC ?? ut1ToUtc(jdUT1), offset);
-  return day != utDay && _useUt1Boundary(day - 0.5 - offset) ? utDay : day;
+  if (meanSolar) return civilDayNumber(jdUT1, offset);
+  // Only the nearest local UT1 midnight can move (by at most one hour).
+  // Compare in TT: a UTC JD cannot distinguish 23:59:60 from 00:00:00.
+  final day = (jdUT1 + offset).floor() + 1;
+  final midnight = day - 0.5 - offset;
+  final boundaryTT = _useUt1Boundary(midnight)
+      ? ut1ToTt(midnight)
+      : utcToTt(midnight);
+  return (jdTT ?? ut1ToTt(jdUT1)) < boundaryTT ? day - 1 : day;
 }
 
 double boundaryTimeToUt1(double jd, bool meanSolar) =>
