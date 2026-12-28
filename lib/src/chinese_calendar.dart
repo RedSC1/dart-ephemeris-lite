@@ -135,7 +135,7 @@ int _assigned(
   double estimate,
   double precise,
   CalendarOptions o, {
-  double? preciseUtc,
+  double? preciseTT,
 }) =>
     (o.mode == CalendarMode.historical
         ? historicalEventCivilDay(kind, estimate)
@@ -144,7 +144,7 @@ int _assigned(
       precise,
       o.structureOffset,
       o.structureMeanSolar,
-      jdUTC: preciseUtc,
+      jdTT: preciseTT,
     );
 CalendarSolarTerm _term(int index, double near, CalendarOptions o) {
   final target = ((270 + 15 * index) * math.pi / 180) % _twoPi;
@@ -156,7 +156,7 @@ CalendarSolarTerm _term(int index, double near, CalendarOptions o) {
       time.jdUT1,
       time.jdUT1,
       o,
-      preciseUtc: time.jdUTC,
+      preciseTT: time.jdTT,
     ),
     index,
     target,
@@ -172,7 +172,7 @@ CalendarNewMoon _moon(double near, CalendarOptions o) {
       time.jdUT1,
       time.jdUT1,
       o,
-      preciseUtc: time.jdUTC,
+      preciseTT: time.jdTT,
     ),
   );
 }
@@ -569,7 +569,7 @@ CalendarSolarTerm findSolarTerm(
         time.jdUT1,
         time.jdUT1,
         o,
-        preciseUtc: time.jdUTC,
+        preciseTT: time.jdTT,
       ),
       (id + 1) % 24,
       target,

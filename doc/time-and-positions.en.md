@@ -38,6 +38,14 @@ void main() {
 
 ## Choose a time scale first
 
+Fixed-offset lunar calendar days normally start at local midnight in UTC plus
+the offset. If the predicted absolute UT1–UTC difference at that midnight
+**exceeds** 3,600 seconds, the boundary uses UT1 plus the same offset.
+Choosing once per midnight prevents the date from moving backwards. In event
+tables, `assignedCivilDayNumber` follows the calendar; `localCivilDayNumber`
+still follows the clock. General time conversions, mean-solar boundaries and
+historical assignments are unchanged.
+
 Represent a fixed-offset civil time with `ZonedTime`, then convert to `JulianTime`. Geometric/apparent positions and general sky-event searches use `jdTT`. Instant-to-calendar conversion and horizontal coordinates accept `jdUT1`; fixed clock boundaries use UTC plus the clock offset internally, while mean-solar-meridian boundaries use UT1 plus the longitude offset. Historical calendar assignments are unchanged. Do not interchange bare numbers.
 
 An existing `ZonedTime` can be displayed directly in another fixed offset with
