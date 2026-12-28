@@ -187,11 +187,9 @@ QiShuoYear getQiShuoYear(
         targetAngle: target,
         time: time,
         localTime: time.toZonedTime(opts.utcOffsetMinutes.toInt()),
-        localCivilDayNumber: calendarBoundaryDay(
-          time.jdUT1,
+        localCivilDayNumber: civilDayNumber(
+          time.jdUTC,
           opts.utcOffsetMinutes / 1440,
-          false,
-          jdUTC: time.jdUTC,
         ),
         assignedCivilDayNumber: assigned,
         assignmentSource: source,
