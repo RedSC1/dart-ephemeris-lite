@@ -9,6 +9,7 @@ CartesianState evaluatePlanetSeries(
   double jd,
   Accuracy accuracy, {
   bool direction = false,
+  bool splitLongitude = false,
   List<List<int>?>? prefixOverride,
 }) {
   validateJd(jd);
@@ -35,6 +36,14 @@ CartesianState evaluatePlanetSeries(
       var value = 0.0, rate = 0.0;
       for (var i = 0; i < end; i += 3) {
         final a = rows[i], w = rows[i + 2], arg = rows[i + 1] + w * t;
+        // Keep the secular term out of the sum at both light-time epochs.
+        if (splitLongitude && c == 0 && n == 1 && w == 0) {
+          final half = math.sin(arg / 2);
+          values[0] +=
+              linearLongitude(jd - j2000, a, 365250) - 2 * a * half * half * t;
+          rates[0] += a * math.cos(arg) / 365250;
+          continue;
+        }
         final term = a * math.cos(arg);
         if (counts == null) {
           value += term;

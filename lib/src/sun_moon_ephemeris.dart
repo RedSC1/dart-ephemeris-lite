@@ -14,7 +14,13 @@ import 'generated/moon_series.dart';
 CartesianState earthState(
   double jdTT, {
   Accuracy accuracy = Accuracy.accurate,
-}) => evaluatePlanetSeries(earthSeries, earthPrefixes, jdTT, accuracy);
+}) => evaluatePlanetSeries(
+  earthSeries,
+  earthPrefixes,
+  jdTT,
+  accuracy,
+  splitLongitude: true,
+);
 
 /// 返回 [earthState] 的 x、y、z 位置分量，单位与该状态接口一致。
 ///
@@ -35,6 +41,7 @@ CartesianState earthDirectionState(
   earthPrefixes,
   jdTT,
   accuracy,
+  splitLongitude: true,
   direction: true,
 );
 
@@ -80,6 +87,7 @@ class _MoonEvaluation {
   ({double value, double rate}) coordinate(
     int c,
     Accuracy accuracy, {
+    double? days,
     int? terms,
   }) {
     final groups = [moonL, moonB, moonR][c];
@@ -124,7 +132,18 @@ class _MoonEvaluation {
     }
     if (c == 0) {
       final m = polynomialState(moonW1, x, 1 / moonScaleDays);
-      value += m.value;
+      if (days == null) {
+        value += m.value; // Keep longitude-only results unwrapped.
+      } else {
+        var higher = 0.0;
+        for (var i = moonW1.length - 1; i >= 2; --i) {
+          higher = higher * x + moonW1[i];
+        }
+        value +=
+            linearLongitude(days, moonW1[1], moonScaleDays) +
+            moonW1[0] +
+            higher * x * x;
+      }
       rate += m.rate;
     }
     return (value: value, rate: rate);
@@ -141,7 +160,12 @@ CartesianState _moon(
 }) {
   validateJd(jd);
   final evaluation = _MoonEvaluation(jd);
-  final l = evaluation.coordinate(0, accuracy, terms: longitudeTerms),
+  final l = evaluation.coordinate(
+        0,
+        accuracy,
+        terms: longitudeTerms,
+        days: jd - j2000,
+      ),
       b = evaluation.coordinate(
         1,
         fullLatitude ? Accuracy.accurate : accuracy,
@@ -270,6 +294,7 @@ CartesianState earthStateWithPrefixes(double jd, List<List<int>?> counts) =>
       jd,
       Accuracy.accurate,
       prefixOverride: counts,
+      splitLongitude: true,
     );
 CartesianState moonDirectionWithTerms(
   double jd, {

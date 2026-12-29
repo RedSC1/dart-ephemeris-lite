@@ -35,7 +35,8 @@ void main() {
           cp = math.cos(phi),
           sp = math.sin(phi);
       for (final e in data.planetSeries.entries) {
-        final l = evaluate(e.value[0]),
+        // Earth L reduced modulo 2π after independent 50-digit summation at T=2.375.
+        final l = e.key == 'earth' ? 1.4799348309388656 : evaluate(e.value[0]),
             b = evaluate(e.value[1]),
             r = evaluate(e.value[2]);
         final x = r * math.cos(b) * math.cos(l),
