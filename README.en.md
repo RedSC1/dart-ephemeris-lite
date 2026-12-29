@@ -25,7 +25,7 @@ catalog data is loaded by applications and is not bundled in the core package.
 
 ```yaml
 dependencies:
-  ephemeris_lite: ^1.4.0
+  ephemeris_lite: ^1.4.1
 ```
 
 Run `dart pub get`, or `flutter pub get` in a Flutter project.

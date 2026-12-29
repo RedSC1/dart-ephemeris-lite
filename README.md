@@ -14,7 +14,7 @@
 
 ```yaml
 dependencies:
-  ephemeris_lite: ^1.4.0
+  ephemeris_lite: ^1.4.1
 ```
 
 运行 `dart pub get`，Flutter 项目使用 `flutter pub get`。
