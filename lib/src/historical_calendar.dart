@@ -22,6 +22,12 @@ class CalendarOptions {
   /// 显示时区的分钟偏移，东正西负，范围 ±840，默认 UTC+8。
   final double utcOffsetMinutes;
 
+  /// 内置 ΔT 首次达到 |UT1−UTC| = 3600 秒的 UTC JD（UT1 JD + 1/24）。
+  static const defaultUtcBoundaryEndJd = 2792177.992973713;
+
+  /// 不早于此 UTC JD 的首个当地午夜起使用 UT1；正无穷表示延续 UTC。
+  final double utcBoundaryEndJd;
+
   /// 平太阳时日界的经度（度），东正西负；仅 meanSolarMeridian 模式必填。
   final double? meridianDeg;
 
@@ -31,9 +37,13 @@ class CalendarOptions {
     this.mode = CalendarMode.historical,
     this.dayBoundaryMode = CalendarDayBoundaryMode.fixedUtcOffset,
     this.utcOffsetMinutes = 480,
+    this.utcBoundaryEndJd = defaultUtcBoundaryEndJd,
     this.meridianDeg,
     this.eventAccuracy = Accuracy.mid,
   }) {
+    if (!utcBoundaryEndJd.isFinite && utcBoundaryEndJd != double.infinity) {
+      throw RangeError('invalid utcBoundaryEndJd');
+    }
     if (!utcOffsetMinutes.isFinite || utcOffsetMinutes.abs() > 840) {
       throw RangeError('utcOffsetMinutes must be within ±14 hours');
     }

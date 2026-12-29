@@ -165,6 +165,7 @@ QiShuoYear getQiShuoYear(
       time.jdUT1,
       opts.structureOffset,
       opts.structureMeanSolar,
+      utcBoundaryEndJd: opts.utcBoundaryEndJd,
       jdTT: time.jdTT,
     );
     var source = opts.mode == CalendarMode.localAstronomical

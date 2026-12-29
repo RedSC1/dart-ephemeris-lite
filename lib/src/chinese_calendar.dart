@@ -145,6 +145,7 @@ int _assigned(
       o.structureOffset,
       o.structureMeanSolar,
       jdTT: preciseTT,
+      utcBoundaryEndJd: o.utcBoundaryEndJd,
     );
 CalendarSolarTerm _term(int index, double near, CalendarOptions o) {
   final target = ((270 + 15 * index) * math.pi / 180) % _twoPi;
@@ -182,6 +183,7 @@ CalendarSolarTerm _winter(double jd, CalendarOptions o) {
     jd,
     o.structureOffset,
     o.structureMeanSolar,
+    utcBoundaryEndJd: o.utcBoundaryEndJd,
   );
   var event = _term(0, ut1ToTt(jd), o);
   while (event.civilDayNumber > target) {
@@ -434,7 +436,7 @@ LunarCalendarDate solarToLunar(CalendarDate date, {CalendarOptions? options}) {
     throw RangeError('invalid solar date');
   }
   final year = calculateChineseCalendarYear(
-    boundaryTimeToUt1(target - o.structureOffset, o.structureMeanSolar),
+    boundaryTimeToUt1(target - o.structureOffset, o),
     options: o,
   );
   for (final m in year.months) {
@@ -462,7 +464,14 @@ LunarCalendarDate solarToLunar(CalendarDate date, {CalendarOptions? options}) {
 LunarCalendarDate instantToLunar(double jdUT1, {CalendarOptions? options}) {
   final o = options ?? CalendarOptions();
   return solarToLunar(
-    _date(calendarBoundaryDay(jdUT1, o.localOffset, o.localMeanSolar)),
+    _date(
+      calendarBoundaryDay(
+        jdUT1,
+        o.localOffset,
+        o.localMeanSolar,
+        utcBoundaryEndJd: o.utcBoundaryEndJd,
+      ),
+    ),
     options: o,
   );
 }
@@ -473,7 +482,7 @@ Iterable<LunarMonth> _lunarYearMonths(int year, CalendarOptions o) sync* {
         julianDay(year: year + offset, month: 6, day: 1, hour: 12) -
         o.structureOffset;
     final window = calculateChineseCalendarYear(
-      boundaryTimeToUt1(anchor, o.structureMeanSolar),
+      boundaryTimeToUt1(anchor, o),
       options: o,
     );
     for (final m in window.months) {

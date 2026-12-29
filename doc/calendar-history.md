@@ -40,6 +40,13 @@ void main() {
 
 `solarToLunar(CalendarDate)` 按给定年月日转换，不使用其中的时分秒。
 `instantToLunar(jdUT1)` 先使用选定的本地日界取得日期，再按指定的历法月序转换。
+
+固定时区从 1972 年起使用 UTC。自名义 UTC JD 不早于
+`CalendarOptions.utcBoundaryEndJd` 的第一个当地午夜起改用 UT1，不再切回。
+默认值 2792177.992973713 由内置 ΔT 首次预测相差一小时的时刻预先确定，
+北京时间从 2932-08-16 起切换。农历转换和气朔表可传入
+`CalendarOptions(utcBoundaryEndJd: double.infinity)` 延续 UTC。
+不接受 NaN 或负无穷。平太阳时日界、历史历书指定归日和钟表显示不变。
 `lunarToSolar(LunarDate)` 和 `getLunarMonthDays` 使用相同的月份匹配规则。
 
 ## 历史月名与年份

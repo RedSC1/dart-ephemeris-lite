@@ -156,6 +156,10 @@ The compact Delta-T table uses January 1 samples for 1962–2025 derived from
 the IERS 20 C04 daily UT1-UTC series and this TAI-UTC history. The C04 source
 file is used only during maintenance and is not included in the package.
 
+Short-term ΔT values use IERS Bulletin A (17 December 2026).
+The 200-year Hermite bridge and long-term extrapolation adapted from
+the earlier js-ephemeris-lite periodic model are not IERS predictions.
+
 - <https://hpiers.obspm.fr/iers/bul/bulc/UTC-TAI.history>
 - <https://hpiers.obspm.fr/iers/bul/bulc/Leap_Second.dat>
 - <https://datacenter.iers.org/bulletins.php>
