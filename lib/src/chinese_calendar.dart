@@ -316,7 +316,23 @@ ChineseCalendarYear calculateChineseCalendarYear(
         count = moons[i + 1].civilDayNumber - first;
     final jingchu = historical && count == 28 && first == 1807696;
     if (!jingchu && (count < 29 || count > 30)) {
-      throw RangeError('invalid lunar month length $count at civil day $first');
+      // A late cutoff stretches the last UTC day, not the physical lunation.
+      final lastUtc =
+          (o.utcBoundaryEndJd + o.structureOffset + 0.5).ceilToDouble() - 1;
+      final span = moons[i + 1].time.jdUT1 - moons[i].time.jdUT1;
+      final shortened =
+          !o.structureMeanSolar &&
+          count > 0 &&
+          count < 29 &&
+          first <= lastUtc &&
+          lastUtc <= first + count &&
+          span >= 29 &&
+          span < 30;
+      if (!shortened) {
+        throw RangeError(
+          'invalid lunar month length $count at civil day $first',
+        );
+      }
     }
     months.add(_Month(count, first, moons[i].time));
   }

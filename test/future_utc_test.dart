@@ -3,6 +3,21 @@ import 'package:ephemeris_lite/ephemeris_lite.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test('late UTC cutoff shortens only the transition month', () {
+    final opts = CalendarOptions(utcBoundaryEndJd: 5337193);
+    for (final day in [1, 2, 3, 27, 28]) {
+      final solar = CalendarDate(
+        year: 9900,
+        month: day <= 12 ? 8 : 9,
+        day: day <= 12 ? 19 + day : day - 12,
+      );
+      final lunar = solarToLunar(solar, options: opts);
+      expect(lunar.day, day == 28 ? 1 : day);
+      if (day < 28) expect(lunar.monthDays, 27);
+      final back = lunarToSolar(lunar, options: opts);
+      expect([back.year, back.month, back.day], [9900, solar.month, solar.day]);
+    }
+  });
   test(
     '2016 positive leap second belongs to Dec 31 UTC and Jan 1 in Beijing',
     () {

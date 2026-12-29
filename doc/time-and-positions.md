@@ -40,6 +40,7 @@ void main() {
 
 固定时区的农历归日从 1972 年起采用 UTC 加时区偏移。自名义 UTC JD 不早于
 `CalendarOptions.utcBoundaryEndJd` 的第一个当地午夜起改用 UT1 加同一偏移，不再切回。
+切换日期很晚时，最后一个 UTC 日可能跨越多个 UT1 日，过渡月可能不足 29 个民用日期。请使用实际返回的月长。
 每个午夜只按一种口径判定，避免切换时日期倒退。气朔表的 `assignedCivilDayNumber`
 遵循历法日界，`localCivilDayNumber` 仍对应钟表日期。此规则不改变通用时间转换、
 平太阳时日界或历史历书指定的日期。
