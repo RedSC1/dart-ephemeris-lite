@@ -26,6 +26,7 @@ CartesianState evaluatePlanetSeries(
     derivative[n] = n * basis[n - 1] / 365250;
   }
   final values = [0.0, 0.0, direction ? 1.0 : 0.0], rates = [0.0, 0.0, 0.0];
+  var longitudeCorrection = 0.0;
   for (var c = 0; c < (direction ? 2 : 3); c++) {
     final counts = limits?[c];
     for (var n = 0; n < groups[c].length; n++) {
@@ -55,11 +56,21 @@ CartesianState evaluatePlanetSeries(
         }
       }
       if (counts == null) {
-        values[c] += basis[n] * value;
+        final term = basis[n] * value, previous = values[c];
+        final sum = previous + term;
+        // Large Earth longitude powers cancel near the series limits.
+        // Retain their low bits before differencing light-time positions.
+        if (splitLongitude && c == 0) {
+          longitudeCorrection += previous.abs() >= term.abs()
+              ? (previous - sum) + term
+              : (term - sum) + previous;
+        }
+        values[c] = sum;
         rates[c] += derivative[n] * value + basis[n] * rate;
       }
     }
   }
+  values[0] += longitudeCorrection;
   values[0] = math.atan2(math.sin(values[0]), math.cos(values[0]));
   final native = sphericalState(values, rates);
   final p = applyMatrix(theoryToJ2000, native.position),

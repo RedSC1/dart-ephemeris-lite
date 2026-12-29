@@ -2,6 +2,7 @@
 import 'dart:math' as math;
 import 'package:ephemeris_lite/ephemeris_lite.dart';
 import 'package:ephemeris_lite/src/generated/series.dart' as data;
+import 'package:ephemeris_lite/src/planet_evaluator.dart';
 import 'package:test/test.dart';
 
 double distance(List<double> a, List<double> b) => math.sqrt(
@@ -11,6 +12,33 @@ double distance(List<double> a, List<double> b) => math.sqrt(
   ).reduce((a, b) => a + b),
 );
 void main() {
+  test('a small longitude power survives cancellation of larger powers', () {
+    List<double> position(List<List<double>> longitude) => evaluatePlanetSeries(
+      [
+        longitude,
+        [[]],
+        [
+          [1, 0, 0],
+        ],
+      ],
+      {},
+      2451545 + 365250,
+      Accuracy.accurate,
+      splitLongitude: true,
+    ).position;
+    const small = 8.881784197001252e-16; // 2^-50
+    expect(
+      position([
+        [16, 0, 0],
+        [],
+        [small, 0, 0],
+        [-16, 0, 0],
+      ]),
+      position([
+        [small, 0, 0],
+      ]),
+    );
+  });
   test(
     'classic series uses a single Julian-millennium variable and official native frame',
     () {
