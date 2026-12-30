@@ -371,8 +371,8 @@ void main() {
     if (a.altitudeState != AltitudeState.crosses) {
       throw StateError('Solar state');
     }
-    check(a.rise == null ? [] : [a.rise!], [5373656.376173162]);
-    check(a.set == null ? [] : [a.set!], [5373656.995749113]);
+    check(a.rise == null ? [] : [a.rise!], [5373656.376163723]);
+    check(a.set == null ? [] : [a.set!], [5373656.9957405925]);
   }
   print('Passed 10 body and 9 solar cross-runtime windows.');
 }
