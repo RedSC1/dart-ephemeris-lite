@@ -131,6 +131,8 @@ Bulletin C 72；额外的 1960 年分段参考 IAU SOFA／ERFA 实现及其注�
 序列在各年 1 月 1 日的值，并结合上述 TAI−UTC 历史换算。C04 原始文件仅用于
 离线维护，不随包分发。
 
+短期 ΔT 预测节点来自 2026 年 12 月 17 日的 IERS Bulletin A。其后的 200 年 Hermite 过渡和长期周期外推基于早期 js-ephemeris-lite 模型，不属于 IERS 预测。
+
 - <https://hpiers.obspm.fr/iers/bul/bulc/UTC-TAI.history>
 - <https://hpiers.obspm.fr/iers/bul/bulc/Leap_Second.dat>
 - <https://datacenter.iers.org/bulletins.php>

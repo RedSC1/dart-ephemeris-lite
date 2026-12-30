@@ -3,6 +3,21 @@ import 'package:ephemeris_lite/ephemeris_lite.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test('late UTC cutoff shortens only the transition month', () {
+    final opts = CalendarOptions(utcBoundaryEndJd: 5337193);
+    for (final day in [1, 2, 3, 27, 28]) {
+      final solar = CalendarDate(
+        year: 9900,
+        month: day <= 12 ? 8 : 9,
+        day: day <= 12 ? 19 + day : day - 12,
+      );
+      final lunar = solarToLunar(solar, options: opts);
+      expect(lunar.day, day == 28 ? 1 : day);
+      if (day < 28) expect(lunar.monthDays, 27);
+      final back = lunarToSolar(lunar, options: opts);
+      expect([back.year, back.month, back.day], [9900, solar.month, solar.day]);
+    }
+  });
   test(
     '2016 positive leap second belongs to Dec 31 UTC and Jan 1 in Beijing',
     () {
@@ -33,18 +48,61 @@ void main() {
   );
 
   test('the calendar cutoff never changes UTC or reverses an existing day', () {
-    const cut = 2792279.705217725;
+    const cut = 2792177.9513070467;
     for (final u in [cut - 1 / 86400, cut + 1 / 86400, 4000000.0]) {
       final utc = ut1ToUtc(u);
       expect(taiMinusUtcSeconds(utc), 37);
       expect(ttToUtc(ut1ToTt(u)), closeTo(utc, 1e-9));
       expect(utcToUt1(utc), closeTo(u, 1e-9));
     }
-    // UTC−05:30 puts the crossing between the two candidate midnights.
+    // UTC−11:30 puts the crossing between the two candidate midnights.
     for (final s in [-1, 1]) {
-      expect(calendarBoundaryDay(cut + s / 86400, -330 / 1440, false), 2792280);
+      expect(calendarBoundaryDay(cut + s / 86400, -690 / 1440, false), 2792178);
     }
   });
+
+  test(
+    'calendar-specific UTC cutoff controls lunar dates and event tables',
+    () {
+      const midnight = 2792451 - 0.5 - 8 / 24;
+      for (final end in [2792453.0, double.infinity, midnight]) {
+        final opts = CalendarOptions(
+          mode: CalendarMode.chinaAstronomical,
+          utcBoundaryEndJd: end,
+        );
+        final utc = end != midnight;
+        final day = instantToLunar(midnight - 0.5 / 24, options: opts);
+        expect(day.day, utc ? 30 : 29);
+        expect(lunarToSolar(day, options: opts).day, utc ? 15 : 14);
+        final event = getQiShuoYear(
+          2933,
+          options: opts,
+        ).events.firstWhere((e) => e.localCivilDayNumber == 2792452);
+        expect(event.assignedCivilDayNumber, utc ? 2792452 : 2792451);
+      }
+      for (final end in [double.nan, double.negativeInfinity]) {
+        expect(() => CalendarOptions(utcBoundaryEndJd: end), throwsRangeError);
+      }
+      expect(
+        calendarBoundaryDay(
+          5008295,
+          0,
+          false,
+          utcBoundaryEndJd: double.infinity,
+        ),
+        (ut1ToUtc(5008295) + 0.5).floor(),
+      );
+      expect(
+        calendarBoundaryDay(
+          5008295,
+          0,
+          true,
+          utcBoundaryEndJd: double.infinity,
+        ),
+        5008295,
+      );
+    },
+  );
 
   test('Beijing midnight and new moon after the cutoff', () {
     final opts = CalendarOptions(mode: CalendarMode.chinaAstronomical);
@@ -53,8 +111,8 @@ void main() {
       for (final h in [2.5, 3.5, 4.5])
         instantToLunar(jd + h / 24, options: opts).day,
     ];
-    expect(days(2792279), [6, 7, 7]);
-    expect(days(2792280), [7, 7, 8]);
+    expect(days(2792177), [21, 22, 22]);
+    expect(days(2792178), [22, 22, 23]);
     final year = calculateChineseCalendarYear(2792451, options: opts);
     final m = year.months.firstWhere((x) => x.firstCivilDayNumber == 2792451);
     expect((m.newMoon.jdUTC + 8 / 24 + 0.5).floor(), 2792452);

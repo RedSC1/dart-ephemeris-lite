@@ -1,6 +1,18 @@
 import 'dart:math' as math;
 import 'ephemeris_types.dart';
 
+// Split the daily rate on a binary grid so multiplying the high part
+// by a whole day (or the series scale) is exact over the model range.
+double linearLongitude(double days, double slope, double scale) {
+  const grid = 1073741824.0; // 2^30
+  final whole = days.truncateToDouble();
+  final high = (slope / scale * grid).roundToDouble() / grid;
+  final low = (slope - high * scale) / scale;
+  final angle = whole * high;
+  return math.atan2(math.sin(angle), math.cos(angle)) +
+      (whole * low + (days - whole) * (slope / scale));
+}
+
 const theoryToJ2000 = [
   [0.9999999999999803, 1.9786988844634012e-7, 2.0200940272138296e-9],
   [-1.978698884606213e-7, 0.9999999999999803, 7.069560215011705e-9],

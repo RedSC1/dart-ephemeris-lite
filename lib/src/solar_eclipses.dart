@@ -766,7 +766,9 @@ TimedGroundPoint? _ground(_Solar event, double? t, {bool central = false}) {
   List<double> point;
   if (central) {
     final hit = _axis(e);
-    point = hit.point ?? [-e.x, e.y, 2 - 2 * hit.vertex];
+    // Central contacts are tangencies, independent of which side of
+    // zero the last discriminant sample landed on.
+    point = [-e.x, e.y, 2 - 2 * hit.vertex];
   } else {
     point = _cone(e, e.l1).point;
   }

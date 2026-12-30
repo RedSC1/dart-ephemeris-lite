@@ -39,8 +39,12 @@ void main() {
 ## Choose a time scale first
 
 Fixed-offset lunar calendar days normally start at local midnight in UTC plus
-the offset. If the predicted absolute UT1–UTC difference at that midnight
-**exceeds** 3,600 seconds, the boundary uses UT1 plus the same offset.
+the offset. The first local midnight at or after nominal UTC JD
+`utcBoundaryEndJd` switches permanently to UT1 plus the same offset.
+A very late cutoff can extend the last UTC day across several UT1 days.
+The affected lunar month can have fewer than 29 civil dates; use the returned month length.
+The default (2792177.992973713) is precomputed from the built-in model's
+first future one-hour crossing. Use positive infinity to keep UTC.
 Choosing once per midnight prevents the date from moving backwards. In event
 tables, `assignedCivilDayNumber` follows the calendar; `localCivilDayNumber`
 still follows the clock. General time conversions, mean-solar boundaries and
@@ -72,8 +76,8 @@ interpolation estimates.
 Before 1953, the historical Delta-T model includes the DE441 lunar tidal
 acceleration correction (−25.936″/century²), with a smooth 1950–1953 join
 to the annual knots. The annual model before 2026 is unchanged. The future
-model bridges the 2026-12-17 IERS Bulletin A forecast knots to the SMH 2016
-long-term parabola at 2800, following Skyfield's approach. Date
+model uses a 200-year Hermite bridge from the 2026-12-17 IERS Bulletin A
+forecast to the anchored 1500-year and 18.613-year periodic model. Date
 frames now use the Vondrák 2011 model's own mean obliquity with IAU 2000B
 nutation and a consistent CIO/equation-of-origins sidereal time (GAST = ERA − EO).
 See [native core synchronization](native-core-sync.md).

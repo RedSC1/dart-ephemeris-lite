@@ -164,12 +164,16 @@ double _longTerm(double y) {
 double _longTermRate(double y) => 64 * (y - 1820) / 10000;
 double _future(double y) {
   final u = (y - 1825) / 100;
-  return -320 + 32.5 * u * u;
+  // Offset anchors the periodic model to 69.502062 s at the forecast end.
+  return -293.9754415302561 +
+      32.50725 * u * u +
+      348.7880578 * math.cos(0.41887902047863906 * u) +
+      0.58635 * math.sin(0.33756972584642919 * (y - 2013.91314));
 }
 
-// IERS Bulletin A, 2026-12-17, and Skyfield-style long-term cubic bridge.
+// IERS Bulletin A, 2026-12-17, and 200-year bridge to the periodic model.
 double _futureJoin(double y) {
-  const end = 2027.978082191781, longEnd = 2800.0;
+  const end = 2027.978082191781, longEnd = end + 200.0;
   const p0 = 69.11, p1 = 69.3090088, p2 = 69.502062;
   const m0 = (69.10 - 69.1376779) / 2;
   const m1 = (p2 - p0) / (end - 2026);
@@ -182,7 +186,8 @@ double _futureJoin(double y) {
       p2,
       _future(longEnd),
       m2 * span,
-      65 * (longEnd - 1825) / 10000 * span,
+      0.9710321129081669 *
+          span, // periodic derivative at longEnd, scaled by span
     );
   }
   if (y >= 2027) {
@@ -243,8 +248,8 @@ double _historicalDeltaT(double y) {
 /// 1962～2025 年的年度控制点由 IERS 20 C04 每日 UT1−UTC 在各年
 /// 1 月 1 日的值换算；年内使用 Catmull–Rom 插值，不等同于逐日 EOP。
 ///
-/// 2026 年起对接 IERS 短期预测节点，再按 Skyfield 的方式过渡到
-/// SMH 2016 长期抛物线，不视为长期精确预报。
+/// 2026 年起对接 IERS 短期预测节点，再用 200 年 Hermite 曲线过渡到
+/// 包含 1500 年和 18.613 年周期项的长期模型，不视为长期精确预报。
 double deltaTSeconds(double year) {
   if (!year.isFinite) return year;
   if (year >= -720 && year < 1953) return _historicalDeltaT(year);
